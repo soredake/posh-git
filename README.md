@@ -7,6 +7,7 @@
 Table of contents:
 
 - [Overview](#overview)
+- [Fork features](#fork-features)
 - [Versions](#versions)
 - [Installation](#installation)
 - [Using posh-git](#using-posh-git)
@@ -27,6 +28,92 @@ For example, with posh-git, PowerShell can tab complete git commands like `check
 the <kbd>tab</kbd> key. That will tab complete to `git checkout` and if you keep pressing <kbd>tab</kbd>, it will
 cycle through other command matches such as `cherry` and `cherry-pick`. You can also tab complete remote names and
 branch names e.g.: `git pull or<tab> ma<tab>` tab completes to `git pull origin main`.
+
+## Fork features
+
+This fork ([soredake/posh-git](https://github.com/soredake/posh-git)) adds performance, correctness and completion
+improvements on top of [dahlbyk/posh-git](https://github.com/dahlbyk/posh-git). Everything below works on both Windows
+PowerShell 5.1 and PowerShell Core (6+), and the implementation uses modern Git features when the installed Git
+supports them.
+
+### Faster status and prompt
+
+- The status is read with `git status --porcelain=v2 --branch` instead of the human-readable `--short` format. The
+  machine-readable format has a fixed field order and does not quote paths, so every line is parsed without a regular
+  expression, and the branch, its upstream and the ahead/behind counts come from the status headers instead of extra
+  Git calls. This makes the prompt about twice as fast in repositories with many changed files, and it reads branch
+  names with spaces or other special characters correctly (#314).
+- Branch names are read with `git branch --format=%(refname:short)` instead of parsing the decorated output of
+  `git branch`, so the names are correct regardless of `color.branch` and similar settings (#314).
+- The stash count is read from the reflog of `refs/stash` with `git log -g` instead of running `git stash list`, which
+  is not a Git command but a script that itself runs `git log` (#459).
+- Git is allowed to refresh the index when it computes the status (`$GitPromptSettings.AutoRefreshIndex`, enabled by
+  default). Without that refresh Git has to compare the content of every file with the content in the index on every
+  call, which is very slow for repositories that contain large files processed by a clean filter (e.g. Git LFS). When
+  another Git process holds the index lock, the status is retried with `--no-optional-locks` (#958).
+- `$GitPromptSettings.EnableBackgroundStatus` computes the status in a background process and keeps showing the last
+  known status while the next one is computed, so the prompt does not wait for a slow repository (it waits at most
+  `BackgroundStatusTimeout`). The branch is always read from Git, so it is never out of date (#610).
+  `$GitPromptSettings.BackgroundStatusTimeout` (default: 100 milliseconds) controls how long the prompt waits for the
+  background status.
+- The Git status cache is only an optimization: when the `GitStatusCachePoshClient` module is missing or the cache
+  service returns an error, posh-git writes a warning once and reads the status from Git instead of failing or showing
+  `CACHE ERROR` in the prompt (#749, #921).
+- Cherry-pick and revert state is detected correctly with Git's newer reftable reference storage as well as with the
+  classic files in `.git` (`CHERRY_PICK_HEAD`, `REVERT_HEAD`), and conflict state is tracked from the unmerged entries
+  of the porcelain v2 status.
+
+### Faster module import
+
+- Importing the module no longer runs `git help -a`. The list of Git commands (and the `flow` extension) is completed
+  lazily, when a command is completed for the first time (#826, #784).
+- The values that posh-git would otherwise ask Git for can be supplied before the import through
+  `$global:PoshGit_InitProps` (`DisablePoshGitPrompt`, `LocalGitVersion`, `LocalGitExtensions`), so that a slow or
+  virus-scanned `git` does not delay the import (#948). See
+  [Step 3: Speed up the import of the module](#step-3-speed-up-the-import-of-the-module).
+
+### Tab completion
+
+- File name completion (`git add <tab>`, `git checkout -- <tab>`, …) works even when no status is cached in
+  `$global:GitStatus`, e.g. when another tool (oh-my-posh, starship) provides the prompt or before the first prompt
+  has been rendered. The status is taken from the background computation when it is available and computed on demand
+  otherwise, so completion offers the dirty files instead of every file in the repository, including `.git` (#974).
+- `git flow` branch completion completes the branch name without the type prefix (`git flow release finish 1.2.0`
+  refers to `release/1.2.0`), looks the prefix up the same way git flow does (local, global and then system config),
+  and works on Windows PowerShell 5.1, where a missing prefix used to throw an `ArgumentNullException` (#969).
+- `--rebase-merges` is offered by tab completion instead of the deprecated `--preserve-merges` (#872).
+- `$GitTabSettings.EnableRemoteBranchCompletion` (default: `$true`) controls whether the branches of the remotes are
+  completed, e.g. for `git checkout` and `git switch`. Disabling it also stops posh-git from asking Git for them, which
+  makes completion faster in repositories with many remote branches (#998, #177).
+- Branch lists use Git's `--format` output instead of parsing the decorated `git branch` output, so the completed
+  names are the same on every Git configuration.
+
+### Fixed issues
+
+| Issue | What the fork does |
+|-------|--------------------|
+| [#974](https://github.com/dahlbyk/posh-git/issues/974) | File completion works without a cached status and no longer falls back to all files. |
+| [#610](https://github.com/dahlbyk/posh-git/issues/610) | The status can be computed in the background (`EnableBackgroundStatus`). |
+| [#872](https://github.com/dahlbyk/posh-git/issues/872) | Tab completion suggests `--rebase-merges` instead of the deprecated `--preserve-merges`. |
+| [#749](https://github.com/dahlbyk/posh-git/issues/749) | The status cache is only used when `GitStatusCachePoshClient` is available; otherwise Git is used and the setting is documented. |
+| [#921](https://github.com/dahlbyk/posh-git/issues/921) | A failing status cache falls back to Git instead of showing `CACHE ERROR`. |
+| [#958](https://github.com/dahlbyk/posh-git/issues/958) | Git refreshes the index (`AutoRefreshIndex`), so Git LFS files are not filtered on every prompt; the background status helps further. |
+| [#969](https://github.com/dahlbyk/posh-git/issues/969) | `git flow` branches are completed without the type prefix, with the prefix read the way git flow reads it. |
+| [#998](https://github.com/dahlbyk/posh-git/issues/998) | `EnableRemoteBranchCompletion` disables remote branch completion and the Git calls it needs. |
+| [#948](https://github.com/dahlbyk/posh-git/issues/948) | `$global:PoshGit_InitProps` lets you provide the Git version and extensions so the import does not run Git. |
+| [#826](https://github.com/dahlbyk/posh-git/issues/826) | Importing the module no longer runs `git help -a`; the command list is completed lazily. |
+| [#78](https://github.com/dahlbyk/posh-git/issues/78) | Faster status parsing, index refresh control and the background status keep the prompt responsive. |
+| [#82](https://github.com/dahlbyk/posh-git/issues/82) | Faster import (lazy command list, optional init properties) and the background status. |
+| [#423](https://github.com/dahlbyk/posh-git/issues/423) | The status cache is treated as an optimization and falls back to Git on errors; the background status keeps the prompt from waiting for a slow status. |
+| [#314](https://github.com/dahlbyk/posh-git/issues/314) | The status is parsed without a regular expression per line (about twice as fast for 10,000 changed files) and can be computed in the background. |
+| [#177](https://github.com/dahlbyk/posh-git/issues/177) | Remote branch names are completed from a format-based branch list, and remote branch completion can be disabled. |
+| [#218](https://github.com/dahlbyk/posh-git/issues/218) | Importing the module no longer runs Git, which avoids the slow import that blocked the Visual Studio Package Manager Console. |
+| [#882](https://github.com/dahlbyk/posh-git/issues/882) | The status is parsed faster and can be computed in the background, so the prompt does not wait for the repository; `EnableFileStatus = $false` leaves only the branch lookup. |
+| [#50](https://github.com/dahlbyk/posh-git/issues/50) | Faster status parsing and the background status keep the prompt from waiting on large repositories. |
+| [#459](https://github.com/dahlbyk/posh-git/issues/459) | The stash count is read from the `refs/stash` reflog instead of the slow `git stash list`. |
+| [#21](https://github.com/dahlbyk/posh-git/issues/21) | Faster status parsing and the background status. |
+| [#618](https://github.com/dahlbyk/posh-git/issues/618) | Faster status parsing and the background status. |
+| [#784](https://github.com/dahlbyk/posh-git/issues/784) | The module import no longer runs Git, and `$global:PoshGit_InitProps` can remove the remaining Git calls. |
 
 ## Versions
 

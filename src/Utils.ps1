@@ -440,7 +440,7 @@ function Get-PromptPath {
     [String]
 #>
 function Get-PromptConnectionInfo($Format = '[{1}@{0}]: ') {
-    if ($GitPromptSettings -and (Test-Path Env:SSH_CONNECTION)) {
+    if ($GitPromptSettings -and (Test-Path Env:SSH_CONNECTION) -and -not [string]::IsNullOrEmpty($Env:SSH_CONNECTION)) {
         $MachineName = [System.Environment]::MachineName
         $UserName = [System.Environment]::UserName
         $Format -f $MachineName,$UserName

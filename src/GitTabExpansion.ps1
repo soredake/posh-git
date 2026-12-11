@@ -345,7 +345,7 @@ function script:getGitStatusForCompletion($GitStatus) {
         $sw.Stop()
         if ($sw.ElapsedMilliseconds -gt 1000) {
             # Warn the user that Git status took a long time
-            Write-Warning "Getting Git status took $($sw.ElapsedMilliseconds)ms. This may indicate a slow repository (e.g. with many files or LFS)."]
+            Write-Warning "Getting Git status took $($sw.ElapsedMilliseconds)ms. This may indicate a slow repository (e.g. with many files or LFS)."
         }
     }
     catch {
@@ -423,6 +423,12 @@ function script:expandGitAlias($cmd, $rest) {
 
     if ($alias) {
         $known = $Global:GitTabSettings.KnownAliases[$alias]
+        if (-not $known) {
+            # git config can return escaped quotes (e.g. \"$@\") depending on platform/config.
+            $normalizedAlias = $alias -replace '\\(["''])', '$1'
+            $known = $Global:GitTabSettings.KnownAliases[$normalizedAlias]
+        }
+
         if ($known) {
             return "git $known$rest"
         }

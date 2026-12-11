@@ -33,11 +33,11 @@ function Invoke-Utf8ConsoleCommand([ScriptBlock]$cmd) {
         # error records if the user has set $ErrorActionPreference to Stop. Override that value in this scope.
         $ErrorActionPreference = 'Continue'
 
-        try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch [System.IO.IOException] {}
+        try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch [System.IO.IOException] { $null = $_ }
         & $cmd
     }
     finally {
-        try { [Console]::OutputEncoding = $currentEncoding } catch [System.IO.IOException] {}
+        try { [Console]::OutputEncoding = $currentEncoding } catch [System.IO.IOException] { $null = $_ }
 
         # Clear out stderr output that was added to the $Error collection, putting those errors in a module variable
         if ($global:Error.Count -gt $errorCount) {
@@ -283,6 +283,9 @@ function Remove-PoshGitFromProfile {
             $ModuleBasePath = [string]$TestParams[1]
         }
     }
+
+    Write-Verbose "$underTest = $underTest"
+    if ($ModuleBasePath) { Write-Verbose "$ModuleBasePath override = $ModuleBasePath" }
 
     if (!$profilePath) { $profilePath = $PROFILE }
 

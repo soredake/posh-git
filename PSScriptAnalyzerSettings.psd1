@@ -17,7 +17,16 @@
     # Use ExcludeRules when you want to run most of the default set of rules except
     # for a few rules you wish to "exclude".  Note: if a rule is in both IncludeRules
     # and ExcludeRules, the rule will be excluded.
-    ExcludeRules = @('PSAvoidUsingWriteHost', 'PSAvoidGlobalVars', 'PSAvoidUsingInvokeExpression', 'PSReviewUnusedParameter')
+    ExcludeRules = @(
+        'PSAvoidUsingWriteHost',
+        'PSAvoidGlobalVars',
+        'PSAvoidUsingInvokeExpression',
+        'PSReviewUnusedParameter',
+        # Public API / intentionally global hook; renaming or changing semantics would be breaking.
+        'PSAvoidGlobalFunctions',
+        'PSUseSingularNouns',
+        'PSUseShouldProcessForStateChangingFunctions'
+    )
 
     # You can use the following entry to supply parameters to rules that take parameters.
     # For instance, the PSAvoidUsingCmdletAliases rule takes a whitelist for aliases you

@@ -74,7 +74,6 @@ function tgit {
         $newArgs = @()
         $newArgs += "/command:" + $args[0]
 
-        $cmd = $args[0]
 
         if ($args.length -gt 1) {
             $args[1..$args.length] | ForEach-Object { $newArgs += $_ }

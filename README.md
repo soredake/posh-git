@@ -178,8 +178,8 @@ For v0.x installation instructions see this [README][v0-readme].
 
 Before installing posh-git make sure the following prerequisites have been met.
 
-1. Windows PowerShell 5.x or PowerShell Core 6.0.
-   You can get PowerShell Core 6.0 for Windows, Linux or macOS from [here][pscore-install].
+1. Windows PowerShell 5.1 or PowerShell 7+ (PowerShell Core 6+ is also supported).
+   You can get PowerShell 7+ for Windows, Linux or macOS from [here][pscore-install].
    Check your PowerShell version by executing `$PSVersionTable.PSVersion`.
 
 2. On Windows, script execution policy must be set to either `RemoteSigned` or `Unrestricted`.

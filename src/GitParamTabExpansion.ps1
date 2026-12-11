@@ -213,3 +213,6 @@ $gitParamValues = @{
         conflict = 'merge diff3'
     }
 }
+
+# Suppress PSSA false positives: these tables are consumed by GitTabExpansion.ps1 (dot-sourced in module).
+$null = $shortGitParams, $longGitParams, $shortVstsParams, $longVstsParams, $gitParamValues

@@ -1,4 +1,4 @@
-﻿# Inspired by Mark Embling
+# Inspired by Mark Embling
 # http://www.markembling.info/view/my-ideal-powershell-prompt-with-git-integration
 
 $global:GitPromptSettings = [PoshGitPromptSettings]::new()
@@ -29,6 +29,9 @@ if ($Host.UI.RawUI.BackgroundColor -eq [ConsoleColor]::DarkMagenta) {
     This will reset the current $GitPromptSettings back to its default.
 #>
 function New-GitPromptSettings {
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification='Creates an in-memory settings object and does not change system state')]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification='Public API name kept for backward compatibility')]
+    param()
     [PoshGitPromptSettings]::new()
 }
 
@@ -88,9 +91,10 @@ function Write-Prompt {
         $StringBuilder
     )
 
-    if (!$Object -or (($Object -is [PoshGitTextSpan]) -and !$Object.Text)) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
-    }
+    process {
+        if (!$Object -or (($Object -is [PoshGitTextSpan]) -and !$Object.Text)) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
+        }
 
     if ($PSCmdlet.ParameterSetName -eq "CellColor") {
         $bgColor = $Color.BackgroundColor
@@ -167,8 +171,9 @@ function Write-Prompt {
         $writeHostParams.ForegroundColor = $fgColor
     }
 
-    Write-Host @writeHostParams
-    return $(if ($StringBuilder) { $StringBuilder } else { "" })
+        Write-Host @writeHostParams
+        return $(if ($StringBuilder) { $StringBuilder } else { "" })
+    }
 }
 
 <#
@@ -207,51 +212,54 @@ function Write-GitStatus {
         $Status
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return
-    }
 
-    $sb = [System.Text.StringBuilder]::new(150)
-
-    # When prompt is first (default), place the separator before the status summary
-    if (!$s.DefaultPromptWriteStatusFirst) {
-        $sb | Write-Prompt $s.PathStatusSeparator.Expand() > $null
-    }
-
-    $sb | Write-Prompt $s.BeforeStatus > $null
-    $sb | Write-GitBranchName $Status -NoLeadingSpace > $null
-    $sb | Write-GitBranchStatus $Status > $null
-
-    $sb | Write-Prompt $s.BeforeIndex > $null
-
-    if ($s.EnableFileStatus -and $Status.HasIndex) {
-        $sb | Write-GitIndexStatus $Status > $null
-
-        if ($Status.HasWorking) {
-            $sb | Write-Prompt $s.DelimStatus > $null
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return
         }
-    }
 
-    if ($s.EnableFileStatus -and $Status.HasWorking) {
-        $sb | Write-GitWorkingDirStatus $Status > $null
-    }
+        $sb = [System.Text.StringBuilder]::new(150)
 
-    $sb | Write-GitWorkingDirStatusSummary $Status > $null
+        # When prompt is first (default), place the separator before the status summary
+        if (!$s.DefaultPromptWriteStatusFirst) {
+            $sb | Write-Prompt $s.PathStatusSeparator.Expand() > $null
+        }
 
-    if ($s.EnableStashStatus -and ($Status.StashCount -gt 0)) {
-        $sb | Write-GitStashCount $Status > $null
-    }
+        $sb | Write-Prompt $s.BeforeStatus > $null
+        $sb | Write-GitBranchName $Status -NoLeadingSpace > $null
+        $sb | Write-GitBranchStatus $Status > $null
 
-    $sb | Write-Prompt $s.AfterStatus > $null
+        $sb | Write-Prompt $s.BeforeIndex > $null
 
-    # When status is first, place the separator after the status summary
-    if ($s.DefaultPromptWriteStatusFirst) {
-        $sb | Write-Prompt $s.PathStatusSeparator.Expand() > $null
-    }
+        if ($s.EnableFileStatus -and $Status.HasIndex) {
+            $sb | Write-GitIndexStatus $Status > $null
 
-    if ($sb.Length -gt 0) {
-        $sb.ToString()
+            if ($Status.HasWorking) {
+                $sb | Write-Prompt $s.DelimStatus > $null
+            }
+        }
+
+        if ($s.EnableFileStatus -and $Status.HasWorking) {
+            $sb | Write-GitWorkingDirStatus $Status > $null
+        }
+
+        $sb | Write-GitWorkingDirStatusSummary $Status > $null
+
+        if ($s.EnableStashStatus -and ($Status.StashCount -gt 0)) {
+            $sb | Write-GitStashCount $Status > $null
+        }
+
+        $sb | Write-Prompt $s.AfterStatus > $null
+
+        # When status is first, place the separator after the status summary
+        if ($s.DefaultPromptWriteStatusFirst) {
+            $sb | Write-Prompt $s.PathStatusSeparator.Expand() > $null
+        }
+
+        if ($sb.Length -gt 0) {
+            $sb.ToString()
+        }
     }
 }
 
@@ -388,28 +396,31 @@ function Write-GitBranchName {
         $NoLeadingSpace
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
-    }
 
-    $str = ""
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
+        }
 
-    # Use the branch status colors (or CustomAnsi) to display the branch name
-    $branchNameTextSpan = Get-GitBranchStatusColor $Status
-    $branchNameTextSpan.Text = Format-GitBranchName $Status.Branch
-    if (!$NoLeadingSpace) {
-        $branchNameTextSpan.Text = " " + $branchNameTextSpan.Text
-    }
+        $str = ""
 
-    if ($StringBuilder) {
-        $StringBuilder | Write-Prompt $branchNameTextSpan > $null
-    }
-    else {
-        $str = Write-Prompt $branchNameTextSpan
-    }
+        # Use the branch status colors (or CustomAnsi) to display the branch name
+        $branchNameTextSpan = Get-GitBranchStatusColor $Status
+        $branchNameTextSpan.Text = Format-GitBranchName $Status.Branch
+        if (!$NoLeadingSpace) {
+            $branchNameTextSpan.Text = " " + $branchNameTextSpan.Text
+        }
 
-    return $(if ($StringBuilder) { $StringBuilder } else { $str })
+        if ($StringBuilder) {
+            $StringBuilder | Write-Prompt $branchNameTextSpan > $null
+        }
+        else {
+            $str = Write-Prompt $branchNameTextSpan
+        }
+
+        return $(if ($StringBuilder) { $StringBuilder } else { $str })
+    }
 }
 
 <#
@@ -449,75 +460,78 @@ function Write-GitBranchStatus {
         $NoLeadingSpace
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
-    }
 
-    $branchStatusTextSpan = Get-GitBranchStatusColor $Status
-
-    if (!$Status.Upstream) {
-        $branchStatusTextSpan.Text = $s.BranchUntrackedText
-    }
-    elseif ($Status.UpstreamGone -eq $true) {
-        # Upstream branch is gone
-        $branchStatusTextSpan.Text = $s.BranchGoneStatusSymbol.Text
-    }
-    elseif (($Status.BehindBy -eq 0) -and ($Status.AheadBy -eq 0)) {
-        # We are aligned with remote
-        $branchStatusTextSpan.Text = $s.BranchIdenticalStatusSymbol.Text
-    }
-    elseif (($Status.BehindBy -ge 1) -and ($Status.AheadBy -ge 1)) {
-        # We are both behind and ahead of remote
-        if ($s.BranchBehindAndAheadDisplay -eq "Full") {
-            $branchStatusTextSpan.Text = ("{0}{1} {2}{3}" -f $s.BranchBehindStatusSymbol.Text, $Status.BehindBy, $s.BranchAheadStatusSymbol.Text, $status.AheadBy)
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
         }
-        elseif ($s.BranchBehindAndAheadDisplay -eq "Compact") {
-            $branchStatusTextSpan.Text = ("{0}{1}{2}" -f $Status.BehindBy, $s.BranchBehindAndAheadStatusSymbol.Text, $Status.AheadBy)
+
+        $branchStatusTextSpan = Get-GitBranchStatusColor $Status
+
+        if (!$Status.Upstream) {
+            $branchStatusTextSpan.Text = $s.BranchUntrackedText
+        }
+        elseif ($Status.UpstreamGone -eq $true) {
+            # Upstream branch is gone
+            $branchStatusTextSpan.Text = $s.BranchGoneStatusSymbol.Text
+        }
+        elseif (($Status.BehindBy -eq 0) -and ($Status.AheadBy -eq 0)) {
+            # We are aligned with remote
+            $branchStatusTextSpan.Text = $s.BranchIdenticalStatusSymbol.Text
+        }
+        elseif (($Status.BehindBy -ge 1) -and ($Status.AheadBy -ge 1)) {
+            # We are both behind and ahead of remote
+            if ($s.BranchBehindAndAheadDisplay -eq "Full") {
+                $branchStatusTextSpan.Text = ("{0}{1} {2}{3}" -f $s.BranchBehindStatusSymbol.Text, $Status.BehindBy, $s.BranchAheadStatusSymbol.Text, $status.AheadBy)
+            }
+            elseif ($s.BranchBehindAndAheadDisplay -eq "Compact") {
+                $branchStatusTextSpan.Text = ("{0}{1}{2}" -f $Status.BehindBy, $s.BranchBehindAndAheadStatusSymbol.Text, $Status.AheadBy)
+            }
+            else {
+                $branchStatusTextSpan.Text = $s.BranchBehindAndAheadStatusSymbol.Text
+            }
+        }
+        elseif ($Status.BehindBy -ge 1) {
+            # We are behind remote
+            if (($s.BranchBehindAndAheadDisplay -eq "Full") -Or ($s.BranchBehindAndAheadDisplay -eq "Compact")) {
+                $branchStatusTextSpan.Text = ("{0}{1}" -f $s.BranchBehindStatusSymbol.Text, $Status.BehindBy)
+            }
+            else {
+                $branchStatusTextSpan.Text = $s.BranchBehindStatusSymbol.Text
+            }
+        }
+        elseif ($Status.AheadBy -ge 1) {
+            # We are ahead of remote
+            if (($s.BranchBehindAndAheadDisplay -eq "Full") -or ($s.BranchBehindAndAheadDisplay -eq "Compact")) {
+                $branchStatusTextSpan.Text = ("{0}{1}" -f $s.BranchAheadStatusSymbol.Text, $Status.AheadBy)
+            }
+            else {
+                $branchStatusTextSpan.Text = $s.BranchAheadStatusSymbol.Text
+            }
         }
         else {
-            $branchStatusTextSpan.Text = $s.BranchBehindAndAheadStatusSymbol.Text
-        }
-    }
-    elseif ($Status.BehindBy -ge 1) {
-        # We are behind remote
-        if (($s.BranchBehindAndAheadDisplay -eq "Full") -Or ($s.BranchBehindAndAheadDisplay -eq "Compact")) {
-            $branchStatusTextSpan.Text = ("{0}{1}" -f $s.BranchBehindStatusSymbol.Text, $Status.BehindBy)
-        }
-        else {
-            $branchStatusTextSpan.Text = $s.BranchBehindStatusSymbol.Text
-        }
-    }
-    elseif ($Status.AheadBy -ge 1) {
-        # We are ahead of remote
-        if (($s.BranchBehindAndAheadDisplay -eq "Full") -or ($s.BranchBehindAndAheadDisplay -eq "Compact")) {
-            $branchStatusTextSpan.Text = ("{0}{1}" -f $s.BranchAheadStatusSymbol.Text, $Status.AheadBy)
-        }
-        else {
-            $branchStatusTextSpan.Text = $s.BranchAheadStatusSymbol.Text
-        }
-    }
-    else {
-        # This condition should not be possible but defaulting the variables to be safe
-        $branchStatusTextSpan.Text = "?"
-    }
-
-    $str = ""
-    if ($branchStatusTextSpan.Text) {
-        $textSpan = [PoshGitTextSpan]::new($branchStatusTextSpan)
-        if (!$NoLeadingSpace) {
-            $textSpan.Text = " " + $branchStatusTextSpan.Text
+            # This condition should not be possible but defaulting the variables to be safe
+            $branchStatusTextSpan.Text = "?"
         }
 
-        if ($StringBuilder) {
-            $StringBuilder | Write-Prompt $textSpan > $null
-        }
-        else {
-            $str = Write-Prompt $textSpan
-        }
-    }
+        $str = ""
+        if ($branchStatusTextSpan.Text) {
+            $textSpan = [PoshGitTextSpan]::new($branchStatusTextSpan)
+            if (!$NoLeadingSpace) {
+                $textSpan.Text = " " + $branchStatusTextSpan.Text
+            }
 
-    return $(if ($StringBuilder) { $StringBuilder } else { $str })
+            if ($StringBuilder) {
+                $StringBuilder | Write-Prompt $textSpan > $null
+            }
+            else {
+                $str = Write-Prompt $textSpan
+            }
+        }
+
+        return $(if ($StringBuilder) { $StringBuilder } else { $str })
+    }
 }
 
 <#
@@ -555,84 +569,87 @@ function Write-GitIndexStatus {
         $NoLeadingSpace
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
+
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
+        }
+
+        $str = ""
+
+        if ($Status.HasIndex) {
+            if ($s.ShowStatusWhenZero -or $Status.Index.Added) {
+                $indexStatusText = " "
+                if ($NoLeadingSpace) {
+                    $indexStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $indexStatusText += "$($s.FileAddedText)$($Status.Index.Added.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
+                }
+                else {
+                    $str += Write-Prompt $indexStatusText -Color $s.IndexColor
+                }
+            }
+
+            if ($s.ShowStatusWhenZero -or $status.Index.Modified) {
+                $indexStatusText = " "
+                if ($NoLeadingSpace) {
+                    $indexStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $indexStatusText += "$($s.FileModifiedText)$($status.Index.Modified.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
+                }
+                else {
+                    $str += Write-Prompt $indexStatusText -Color $s.IndexColor
+                }
+            }
+
+            if ($s.ShowStatusWhenZero -or $Status.Index.Deleted) {
+                $indexStatusText = " "
+                if ($NoLeadingSpace) {
+                    $indexStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $indexStatusText += "$($s.FileRemovedText)$($Status.Index.Deleted.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
+                }
+                else {
+                    $str += Write-Prompt $indexStatusText -Color $s.IndexColor
+                }
+            }
+
+            if ($Status.Index.Unmerged) {
+                $indexStatusText = " "
+                if ($NoLeadingSpace) {
+                    $indexStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $indexStatusText += "$($s.FileConflictedText)$($Status.Index.Unmerged.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
+                }
+                else {
+                    $str += Write-Prompt $indexStatusText -Color $s.IndexColor
+                }
+            }
+        }
+
+        return $(if ($StringBuilder) { $StringBuilder } else { $str })
     }
-
-    $str = ""
-
-    if ($Status.HasIndex) {
-        if ($s.ShowStatusWhenZero -or $Status.Index.Added) {
-            $indexStatusText = " "
-            if ($NoLeadingSpace) {
-                $indexStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $indexStatusText += "$($s.FileAddedText)$($Status.Index.Added.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
-            }
-            else {
-                $str += Write-Prompt $indexStatusText -Color $s.IndexColor
-            }
-        }
-
-        if ($s.ShowStatusWhenZero -or $status.Index.Modified) {
-            $indexStatusText = " "
-            if ($NoLeadingSpace) {
-                $indexStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $indexStatusText += "$($s.FileModifiedText)$($status.Index.Modified.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
-            }
-            else {
-                $str += Write-Prompt $indexStatusText -Color $s.IndexColor
-            }
-        }
-
-        if ($s.ShowStatusWhenZero -or $Status.Index.Deleted) {
-            $indexStatusText = " "
-            if ($NoLeadingSpace) {
-                $indexStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $indexStatusText += "$($s.FileRemovedText)$($Status.Index.Deleted.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
-            }
-            else {
-                $str += Write-Prompt $indexStatusText -Color $s.IndexColor
-            }
-        }
-
-        if ($Status.Index.Unmerged) {
-            $indexStatusText = " "
-            if ($NoLeadingSpace) {
-                $indexStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $indexStatusText += "$($s.FileConflictedText)$($Status.Index.Unmerged.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $indexStatusText -Color $s.IndexColor > $null
-            }
-            else {
-                $str += Write-Prompt $indexStatusText -Color $s.IndexColor
-            }
-        }
-    }
-
-    return $(if ($StringBuilder) { $StringBuilder } else { $str })
 }
 
 <#
@@ -670,84 +687,87 @@ function Write-GitWorkingDirStatus {
         $NoLeadingSpace
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
+
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
+        }
+
+        $str = ""
+
+        if ($Status.HasWorking) {
+            if ($s.ShowStatusWhenZero -or $Status.Working.Added) {
+                $workingStatusText = " "
+                if ($NoLeadingSpace) {
+                    $workingStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $workingStatusText += "$($s.FileAddedText)$($Status.Working.Added.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
+                }
+                else {
+                    $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
+                }
+            }
+
+            if ($s.ShowStatusWhenZero -or $Status.Working.Modified) {
+                $workingStatusText = " "
+                if ($NoLeadingSpace) {
+                    $workingStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $workingStatusText += "$($s.FileModifiedText)$($Status.Working.Modified.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
+                }
+                else {
+                    $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
+                }
+            }
+
+            if ($s.ShowStatusWhenZero -or $Status.Working.Deleted) {
+                $workingStatusText = " "
+                if ($NoLeadingSpace) {
+                    $workingStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $workingStatusText += "$($s.FileRemovedText)$($Status.Working.Deleted.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
+                }
+                else {
+                    $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
+                }
+            }
+
+            if ($Status.Working.Unmerged) {
+                $workingStatusText = " "
+                if ($NoLeadingSpace) {
+                    $workingStatusText = ""
+                    $NoLeadingSpace = $false
+                }
+
+                $workingStatusText += "$($s.FileConflictedText)$($Status.Working.Unmerged.Count)"
+
+                if ($StringBuilder) {
+                    $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
+                }
+                else {
+                    $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
+                }
+            }
+        }
+
+        return $(if ($StringBuilder) { $StringBuilder } else { $str })
     }
-
-    $str = ""
-
-    if ($Status.HasWorking) {
-        if ($s.ShowStatusWhenZero -or $Status.Working.Added) {
-            $workingStatusText = " "
-            if ($NoLeadingSpace) {
-                $workingStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $workingStatusText += "$($s.FileAddedText)$($Status.Working.Added.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
-            }
-            else {
-                $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
-            }
-        }
-
-        if ($s.ShowStatusWhenZero -or $Status.Working.Modified) {
-            $workingStatusText = " "
-            if ($NoLeadingSpace) {
-                $workingStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $workingStatusText += "$($s.FileModifiedText)$($Status.Working.Modified.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
-            }
-            else {
-                $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
-            }
-        }
-
-        if ($s.ShowStatusWhenZero -or $Status.Working.Deleted) {
-            $workingStatusText = " "
-            if ($NoLeadingSpace) {
-                $workingStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $workingStatusText += "$($s.FileRemovedText)$($Status.Working.Deleted.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
-            }
-            else {
-                $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
-            }
-        }
-
-        if ($Status.Working.Unmerged) {
-            $workingStatusText = " "
-            if ($NoLeadingSpace) {
-                $workingStatusText = ""
-                $NoLeadingSpace = $false
-            }
-
-            $workingStatusText += "$($s.FileConflictedText)$($Status.Working.Unmerged.Count)"
-
-            if ($StringBuilder) {
-                $StringBuilder | Write-Prompt $workingStatusText -Color $s.WorkingColor > $null
-            }
-            else {
-                $str += Write-Prompt $workingStatusText -Color $s.WorkingColor
-            }
-        }
-    }
-
-    return $(if ($StringBuilder) { $StringBuilder } else { $str })
 }
 
 <#
@@ -789,40 +809,43 @@ function Write-GitWorkingDirStatusSummary {
         $NoLeadingSpace
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
-    }
 
-    $str = ""
-
-    # No uncommited changes
-    $localStatusSymbol = $s.LocalDefaultStatusSymbol
-
-    if ($Status.HasWorking) {
-        # We have un-staged files in the working tree
-        $localStatusSymbol = $s.LocalWorkingStatusSymbol
-    }
-    elseif ($Status.HasIndex) {
-        # We have staged but uncommited files
-        $localStatusSymbol = $s.LocalStagedStatusSymbol
-    }
-
-    if ($localStatusSymbol.Text) {
-        $textSpan = [PoshGitTextSpan]::new($localStatusSymbol)
-        if (!$NoLeadingSpace) {
-            $textSpan.Text = " " + $localStatusSymbol.Text
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
         }
 
-        if ($StringBuilder) {
-            $StringBuilder | Write-Prompt $textSpan > $null
-        }
-        else {
-            $str += Write-Prompt $textSpan
-        }
-    }
+        $str = ""
 
-    return $(if ($StringBuilder) { $StringBuilder } else { $str })
+        # No uncommited changes
+        $localStatusSymbol = $s.LocalDefaultStatusSymbol
+
+        if ($Status.HasWorking) {
+            # We have un-staged files in the working tree
+            $localStatusSymbol = $s.LocalWorkingStatusSymbol
+        }
+        elseif ($Status.HasIndex) {
+            # We have staged but uncommited files
+            $localStatusSymbol = $s.LocalStagedStatusSymbol
+        }
+
+        if ($localStatusSymbol.Text) {
+            $textSpan = [PoshGitTextSpan]::new($localStatusSymbol)
+            if (!$NoLeadingSpace) {
+                $textSpan.Text = " " + $localStatusSymbol.Text
+            }
+
+            if ($StringBuilder) {
+                $StringBuilder | Write-Prompt $textSpan > $null
+            }
+            else {
+                $str += Write-Prompt $textSpan
+            }
+        }
+
+        return $(if ($StringBuilder) { $StringBuilder } else { $str })
+    }
 }
 
 <#
@@ -855,29 +878,32 @@ function Write-GitStashCount {
         $StringBuilder
     )
 
-    $s = $global:GitPromptSettings
-    if (!$Status -or !$s) {
-        return $(if ($StringBuilder) { $StringBuilder } else { "" })
-    }
 
-    $str = ""
-
-    if ($Status.StashCount -gt 0) {
-        $stashText = "$($Status.StashCount)"
-
-        if ($StringBuilder) {
-            $StringBuilder | Write-Prompt $s.BeforeStash > $null
-            $StringBuilder | Write-Prompt $stashText -Color $s.StashColor > $null
-            $StringBuilder | Write-Prompt $s.AfterStash > $null
+    process {
+        $s = $global:GitPromptSettings
+        if (!$Status -or !$s) {
+            return $(if ($StringBuilder) { $StringBuilder } else { "" })
         }
-        else {
-            $str += Write-Prompt $s.BeforeStash
-            $str += Write-Prompt $stashText -Color $s.StashColor
-            $str += Write-Prompt $s.AfterStash
-        }
-    }
 
-    return $(if ($StringBuilder) { $StringBuilder } else { $str })
+        $str = ""
+
+        if ($Status.StashCount -gt 0) {
+            $stashText = "$($Status.StashCount)"
+
+            if ($StringBuilder) {
+                $StringBuilder | Write-Prompt $s.BeforeStash > $null
+                $StringBuilder | Write-Prompt $stashText -Color $s.StashColor > $null
+                $StringBuilder | Write-Prompt $s.AfterStash > $null
+            }
+            else {
+                $str += Write-Prompt $s.BeforeStash
+                $str += Write-Prompt $stashText -Color $s.StashColor
+                $str += Write-Prompt $s.AfterStash
+            }
+        }
+
+        return $(if ($StringBuilder) { $StringBuilder } else { $str })
+    }
 }
 
 if (!(Test-Path Variable:Global:VcsPromptStatuses)) {

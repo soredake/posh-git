@@ -22,6 +22,8 @@
 
 ## Releasing
 - `scripts/Publish-ModuleRelease.ps1` stages `src/`, pins the release version, and publishes it; `.github/workflows/publish.yml` runs it from a `v*` tag with maintainer approval.
+- The workflow gates in a `validate` job (no environment, no secrets) and uploads in a `publish` job that needs it, so approval covers the upload alone.
+- `CHANGELOG.md` is the release-notes source: a release without a section for its version is refused, and `-ShowReleaseNotes` prints the section for the annotated tag message.
 - The published version comes from the tag (`v1.2.0`, `v1.2.0-beta1`); `Prerelease = 'alpha'` in `src/posh-git.psd1` is a local-clone marker and is not a release version.
 - Prerelease tags require a three-part version — PowerShellGet rejects `1.1.0.1-alpha`.
 - `Publish-Module` on PowerShellGet 2.2.5 writes polluted `PSIncludes_Function` tags for this module (4000+ chars); PSResourceGet's `Publish-PSResource` produces clean metadata, so it is preferred.

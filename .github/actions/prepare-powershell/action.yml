@@ -1,0 +1,46 @@
+name: Prepare PowerShell modules
+description: Installs the modules the release gates and the publish step need, and trusts PSGallery.
+
+runs:
+  using: composite
+  steps:
+    - name: Install modules
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = 'Stop'
+
+        Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+
+        if (-not (Get-PackageProvider -Name NuGet -ListAvailable -ErrorAction SilentlyContinue)) {
+          Install-PackageProvider -Name NuGet -Force -Scope CurrentUser | Out-Null
+        }
+
+        $pester = Get-Module -ListAvailable Pester |
+          Where-Object { $_.Version -ge [version]'5.0.0' -and $_.Version -lt [version]'6.0.0' } |
+          Sort-Object Version -Descending |
+          Select-Object -First 1
+        if (-not $pester) {
+          Install-Module Pester -RequiredVersion 5.7.1 -Force -Scope CurrentUser -SkipPublisherCheck
+        }
+
+        if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+        }
+
+        if (-not (Get-Module -ListAvailable Microsoft.PowerShell.PSResourceGet)) {
+          Install-Module Microsoft.PowerShell.PSResourceGet -Force -Scope CurrentUser
+        }
+
+        # Publish-ModuleRelease.ps1 prefers Publish-PSResource, which needs PSGallery
+        # registered with PSResourceGet; without it the script falls back to
+        # Publish-Module, whose tags the gallery rejects for this module.
+        if (Get-Command Register-PSResourceRepository -ErrorAction SilentlyContinue) {
+          if (-not (Get-PSResourceRepository -Name PSGallery -ErrorAction SilentlyContinue)) {
+            Register-PSResourceRepository -Name PSGallery -Uri https://www.powershellgallery.com/api/v2 -Trusted
+          }
+        }
+
+        if (-not (Get-Command Publish-Module -ErrorAction SilentlyContinue) -and
+            -not (Get-Command Publish-PSResource -ErrorAction SilentlyContinue)) {
+          Install-Module PowerShellGet -Force -Scope CurrentUser
+        }

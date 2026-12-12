@@ -5,14 +5,13 @@
 
 .DESCRIPTION
     Copies src/ to a staging directory, pins the manifest version, removes the
-    local-only Prerelease tag (or sets the one taken from -Version), runs the
-    PSScriptAnalyzer and Pester gates from this repository, then publishes the
-    staged copy with Publish-Module.
+    local-only Prerelease tag (or sets the one taken from -Version), refuses to
+    publish without a matching CHANGELOG.md section, runs the PSScriptAnalyzer
+    and Pester gates from this repository, then publishes the staged copy.
 
-    The published version can be passed with -Version, which is what the release
-    workflow does when building from a v* tag; without it the version comes from
-    src/posh-git.psd1. Publishing only ever reads from the staged copy, so
-    src/posh-git.psd1 keeps Prerelease = 'alpha' for local use.
+    The published version comes from, in order: the v* tag that triggered the
+    build, -Version, or src/posh-git.psd1. Publishing only ever reads from the
+    staged copy, so src/posh-git.psd1 keeps Prerelease = 'alpha' for local use.
 
     Use -WhatIf to stage and validate without uploading anything.
 
@@ -24,8 +23,15 @@
     with Register-PSRepository can be used, including a local file share.
 
 .PARAMETER Version
-    Version to publish, e.g. 1.2.0 or 1.2.0-beta1. Defaults to the version in
-    src/posh-git.psd1, including its Prerelease tag.
+    Version to publish, e.g. 1.2.0 or 1.2.0-beta1. Defaults to the version
+    taken from a v* tag when the script runs in a release build, otherwise to
+    src/posh-git.psd1.
+
+.PARAMETER ShowReleaseNotes
+    Print the CHANGELOG.md section for the release version and exit. Use it as
+    the annotated tag message so the tag page carries the release notes:
+
+    git tag -a v1.2.0 -m (./scripts/Publish-ModuleRelease.ps1 -Version 1.2.0 -ShowReleaseNotes | Out-String)
 
 .PARAMETER StagingPath
     Directory to stage the module in. Defaults to a new folder under the
@@ -72,6 +78,8 @@ param(
 
     [switch] $AllowDirtyWorkTree,
 
+    [switch] $ShowReleaseNotes,
+
     [switch] $KeepStaging
 )
 
@@ -86,7 +94,9 @@ $WhatIfPreference = $false
 function Write-Step {
     param([Parameter(Mandatory = $true)] [string] $Message)
 
-    Write-Output "==> $Message"
+    # Progress goes to the host stream so command substitution (e.g.
+    # -ShowReleaseNotes piped into a tag message) receives data only.
+    Write-Host "==> $Message"
 }
 
 function ConvertTo-ReleaseVersion {
@@ -110,6 +120,40 @@ function ConvertTo-ReleaseVersion {
     }
 }
 
+function Get-ChangeLogSection {
+    param(
+        [Parameter(Mandatory = $true)] [string] $Path,
+        [Parameter(Mandatory = $true)] [string] $ReleaseVersion
+    )
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        return $null
+    }
+
+    # Entries are "## 1.1.0 - March 31, 2022" or "## [1.1.0] - 2022-03-31".
+    $heading = '^##\s+\[?' + [regex]::Escape($ReleaseVersion) + '\]?(?:\s|$)'
+    $lines = @(Get-Content -LiteralPath $Path)
+    $start = -1
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match $heading) {
+            $start = $i
+            break
+        }
+    }
+    if ($start -lt 0) {
+        return $null
+    }
+
+    $section = New-Object System.Collections.Generic.List[string]
+    for ($i = $start + 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^##\s+\S') {
+            break
+        }
+        $section.Add($lines[$i])
+    }
+    return $section -join "`n"
+}
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $sourcePath = Join-Path $repoRoot 'src'
 $sourceManifestPath = Join-Path $sourcePath 'posh-git.psd1'
@@ -121,7 +165,7 @@ if (-not (Test-Path -LiteralPath $sourceManifestPath)) {
     throw "Module manifest not found at '$sourceManifestPath'."
 }
 
-if (-not $AllowDirtyWorkTree -and (Get-Command git -ErrorAction SilentlyContinue)) {
+if (-not $ShowReleaseNotes -and -not $AllowDirtyWorkTree -and (Get-Command git -ErrorAction SilentlyContinue)) {
     $dirty = & git -C $repoRoot status --porcelain --untracked-files=no 2>$null
     if ($LASTEXITCODE -eq 0 -and $dirty) {
         throw "Working tree has uncommitted changes. Commit them, or pass -AllowDirtyWorkTree to publish anyway.`n$($dirty -join [Environment]::NewLine)"
@@ -133,6 +177,24 @@ $sourceManifest = Test-ModuleManifest -Path $sourceManifestPath
 $moduleName = $sourceManifest.Name
 $psData = if ($sourceManifest.PrivateData) { $sourceManifest.PrivateData['PSData'] } else { $null }
 $manifestPrerelease = if ($psData) { $psData['Prerelease'] } else { $null }
+
+# The tag that triggered a release build is authoritative: it decides the
+# published version and must agree with the manifest.
+$tagVersion = ''
+$tagRef = [Environment]::GetEnvironmentVariable('GITHUB_REF', 'Process')
+if ($tagRef -like 'refs/tags/v*') {
+    $tagVersion = $tagRef -replace '^refs/tags/v', ''
+}
+if ($tagVersion) {
+    $tagBase = $tagVersion -replace '-.*$', ''
+    if ($tagBase -ne $sourceManifest.Version.ToString()) {
+        throw "Tag v$tagVersion does not match ModuleVersion $($sourceManifest.Version) in src/posh-git.psd1. Bump ModuleVersion and CHANGELOG.md, then re-tag."
+    }
+    if ($Version -and $Version -ne $tagVersion) {
+        throw "Tag v$tagVersion and -Version $Version disagree."
+    }
+    $Version = $tagVersion
+}
 
 $requestedVersion = if ($Version) {
     $Version
@@ -151,6 +213,39 @@ if ($release.Prerelease -and $release.Prerelease -notmatch '^[0-9A-Za-z]+$') {
 
 if ($release.Prerelease -and @($release.BaseVersion.Split('.')).Count -ne 3) {
     throw "PowerShellGet only supports a Prerelease tag on a three-part version, and '$($release.BaseVersion)' has $(@($release.BaseVersion.Split('.')).Count) parts. Publish '$($release.BaseVersion)' without a prerelease, or pass -Version 1.2.0-beta1."
+}
+
+# The changelog is the release-notes source: it becomes the annotated tag message
+# and the run summary, and a release with no notes is refused.
+$changeLogPath = Join-Path $repoRoot 'CHANGELOG.md'
+$noteCandidates = @($release.FullVersion)
+if ($release.Prerelease) {
+    $noteCandidates += $release.BaseVersion
+}
+$baseParts = @($release.BaseVersion.Split('.'))
+if ($baseParts.Count -gt 3) {
+    # 1.1.0.1 takes its notes from the 1.1.0 entry.
+    $noteCandidates += ($baseParts[0..2] -join '.')
+}
+
+$releaseNotes = $null
+foreach ($candidate in $noteCandidates) {
+    $releaseNotes = Get-ChangeLogSection -Path $changeLogPath -ReleaseVersion $candidate
+    if ($releaseNotes) {
+        break
+    }
+}
+
+if ($ShowReleaseNotes) {
+    if (-not $releaseNotes) {
+        throw "CHANGELOG.md has no section for $($noteCandidates -join ', ') to use as release notes."
+    }
+    $releaseNotes
+    return
+}
+
+if (-not $releaseNotes) {
+    throw "CHANGELOG.md has no section for $($noteCandidates -join ', '). Add one before releasing; it becomes the release notes."
 }
 
 Write-Step "Preparing $moduleName $($release.FullVersion) for $Repository"

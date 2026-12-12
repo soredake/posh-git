@@ -665,24 +665,37 @@ Releases are published to the [PowerShell Gallery][psgallery] from a Git tag, us
 [`scripts/Publish-ModuleRelease.ps1`](scripts/Publish-ModuleRelease.ps1) and the
 [`publish`](.github/workflows/publish.yml) workflow.
 
-1. Bump `ModuleVersion` in `src/posh-git.psd1` and add a `CHANGELOG.md` entry.
+1. Bump `ModuleVersion` in `src/posh-git.psd1` and add a `CHANGELOG.md` section.
 1. Commit and push.
-1. Tag the commit `v<ModuleVersion>` (for example `v1.2.0`) and push the tag.
+1. Tag the commit `v<ModuleVersion>` with the changelog section as its message,
+   then push the tag:
+
+   ```powershell
+   git tag -a v1.2.0 -m (./scripts/Publish-ModuleRelease.ps1 -Version 1.2.0 -ShowReleaseNotes | Out-String)
+   git push origin v1.2.0
+   ```
 
 The tag decides the published version: `v1.2.0` publishes `1.2.0` and
 `v1.2.0-beta1` publishes that prerelease, so `Prerelease = 'alpha'` stays in the
 manifest as the local-clone marker instead of describing a release. The tag's base
 version must match `ModuleVersion`, and PowerShellGet only supports a prerelease suffix
-on a three-part version.
+on a three-part version. A `1.1.0.1` build takes its notes from the `1.1.0` section.
 
-The workflow refuses to publish if the tag and the manifest version disagree, if
-PSScriptAnalyzer reports an issue, or if any test fails. The script copies `src/` to a
-staging directory, pins the release version, removes or replaces the `Prerelease`
-marker, and publishes the staged copy, so the manifest in the repository keeps working
-for local clones. It publishes with `Publish-PSResource` when the repository is
-registered with PSResourceGet and falls back to `Publish-Module` otherwise. Pass
-`-Version` to override the version, `-WhatIf` to stage and validate without uploading,
-and `-SkipTests` to reuse gates that already passed.
+The workflow runs the release script twice. The `validate` job stages the module and
+runs the PSScriptAnalyzer and Pester gates with `-WhatIf`; it needs no approval and no
+secret. The `publish` job then uploads with `-SkipTests` and runs only after `validate`
+passes, under the `powershellgallery` environment, so a maintainer approves the upload
+alone. Release notes for the run summary come from the same `CHANGELOG.md` section.
+
+The script refuses to publish when the tag and the manifest version disagree, when
+`CHANGELOG.md` has no section for the version, when PSScriptAnalyzer reports an issue,
+or when a test fails. It copies `src/` to a staging directory, pins the release version,
+removes or replaces the `Prerelease` marker, and publishes the staged copy, so the
+manifest in the repository keeps working for local clones. It publishes with
+`Publish-PSResource` when the repository is registered with PSResourceGet and falls back
+to `Publish-Module` otherwise. Pass `-Version` to override the version, `-WhatIf` to
+stage and validate without uploading, `-ShowReleaseNotes` to print the changelog
+section, and `-SkipTests` to reuse gates that already passed.
 
 The workflow needs a `PSGALLERY_API_KEY` repository secret holding a
 [PowerShell Gallery API key][psgallery-api] for the account that owns the module name.

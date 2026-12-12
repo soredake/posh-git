@@ -1,18 +1,25 @@
 name: Publish to PowerShell Gallery
 
 # Release flow:
-#   1. Bump ModuleVersion in src/posh-git.psd1 and add a CHANGELOG.md entry.
+#   1. Bump ModuleVersion in src/posh-git.psd1 and add a CHANGELOG.md section.
 #   2. Commit and push.
-#   3. Tag the commit `v<ModuleVersion>` and push the tag.
+#   3. Tag the commit `v<ModuleVersion>`, using the changelog section as the
+#      annotated tag message so the tag page carries the release notes:
+#
+#        git tag -a v1.2.0 -m (./scripts/Publish-ModuleRelease.ps1 -Version 1.2.0 -ShowReleaseNotes | Out-String)
+#        git push origin v1.2.0
 #
 # The tag decides the published version: `v1.2.0` publishes 1.2.0 and
 # `v1.2.0-beta1` publishes the 1.2.0-beta1 prerelease, while the manifest keeps
-# `Prerelease = 'alpha'` for local clones. The tag's base version must equal the
-# manifest ModuleVersion.
+# `Prerelease = 'alpha'` for local clones.
 #
-# Nothing is published when PSScriptAnalyzer reports an issue, when a test fails,
-# or when the tag and manifest disagree. scripts/Publish-ModuleRelease.ps1 stages
-# src/ with the release version and publishes the staged copy.
+# scripts/Publish-ModuleRelease.ps1 owns the release rules: it refuses a tag that
+# disagrees with ModuleVersion, a version with no CHANGELOG.md section, a
+# PSScriptAnalyzer issue and a failing test, and it publishes only from the
+# staged copy. This workflow runs the same script twice: `validate` stages and
+# gates with -WhatIf, and `publish` runs the upload with -SkipTests. Only the
+# publish job waits for environment approval and sees the API key, so the gates
+# report without a maintainer in the loop.
 #
 # Requirements:
 #   - Repository secret PSGALLERY_API_KEY holding a
@@ -43,87 +50,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    name: Validate
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Prepare PowerShell modules
+        uses: ./.github/actions/prepare-powershell
+
+      - name: Resolve version and run the gates
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $params = @{ WhatIf = $true }
+          if (-not [string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) {
+            $params['Version'] = $env:INPUT_VERSION
+          }
+          ./scripts/Publish-ModuleRelease.ps1 @params
+
   publish:
     name: Publish module
+    needs: validate
     runs-on: windows-latest
     environment: powershellgallery
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
 
-      - name: Resolve release version
-        shell: pwsh
-        run: |
-          $manifest = Test-ModuleManifest ./src/posh-git.psd1
-          $manifestVersion = $manifest.Version.ToString()
-          $prerelease = if ($manifest.PrivateData -and $manifest.PrivateData['PSData']) {
-            $manifest.PrivateData['PSData']['Prerelease']
-          }
-
-          $tagVersion = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF -replace '^refs/tags/v', '' } else { '' }
-          if ($tagVersion) {
-            $tagBase = $tagVersion -replace '-.*$', ''
-            if ($tagBase -ne $manifestVersion) {
-              throw "Tag v$tagVersion does not match ModuleVersion $manifestVersion in src/posh-git.psd1. Bump ModuleVersion and CHANGELOG.md, then re-tag."
-            }
-            $releaseVersion = $tagVersion
-          }
-          elseif ('${{ inputs.version }}') {
-            $releaseVersion = '${{ inputs.version }}'
-          }
-          elseif ($prerelease -and $prerelease -ne 'alpha') {
-            $releaseVersion = "$manifestVersion-$prerelease"
-          }
-          else {
-            # 'alpha' is the local-clone placeholder, not a release version.
-            $releaseVersion = $manifestVersion
-          }
-
-          "RELEASE_VERSION=$releaseVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "RELEASE_DRY_RUN=$('${{ inputs.dry_run }}' -eq 'true')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          Write-Host "Resolved release version: $releaseVersion"
-
-      - name: Install dependencies
-        shell: pwsh
-        run: |
-          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
-
-          if (-not (Get-PackageProvider -Name NuGet -ListAvailable -ErrorAction SilentlyContinue)) {
-            Install-PackageProvider -Name NuGet -Force -Scope CurrentUser | Out-Null
-          }
-
-          $pester = Get-Module -ListAvailable Pester |
-            Where-Object { $_.Version -ge [version]'5.0.0' -and $_.Version -lt [version]'6.0.0' } |
-            Sort-Object Version -Descending |
-            Select-Object -First 1
-          if (-not $pester) {
-            Install-Module Pester -RequiredVersion 5.7.1 -Force -Scope CurrentUser -SkipPublisherCheck
-          }
-
-          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
-            Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
-          }
-
-          if (-not (Get-Module -ListAvailable Microsoft.PowerShell.PSResourceGet)) {
-            Install-Module Microsoft.PowerShell.PSResourceGet -Force -Scope CurrentUser
-          }
-
-          if (-not (Get-Command Publish-Module -ErrorAction SilentlyContinue) -and
-              -not (Get-Command Publish-PSResource -ErrorAction SilentlyContinue)) {
-            Install-Module PowerShellGet -Force -Scope CurrentUser
-          }
+      - name: Prepare PowerShell modules
+        uses: ./.github/actions/prepare-powershell
 
       - name: Publish to PowerShell Gallery
         shell: pwsh
         env:
           PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          $params = @{ Repository = 'PSGallery' }
-          if ($env:RELEASE_VERSION) { $params['Version'] = $env:RELEASE_VERSION }
+          $params = @{ Repository = 'PSGallery'; SkipTests = $true }
+          if (-not [string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) {
+            $params['Version'] = $env:INPUT_VERSION
+          }
 
-          if ($env:RELEASE_DRY_RUN -eq 'True') {
+          if ($env:INPUT_DRY_RUN -eq 'true') {
             $params['WhatIf'] = $true
           }
           elseif (-not $env:PSGALLERY_API_KEY) {
@@ -135,12 +111,23 @@ jobs:
       - name: Summarize
         if: success()
         shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          $result = if ($env:RELEASE_DRY_RUN -eq 'True') { 'validated (dry run, not uploaded)' } else { 'published' }
+          $params = @{ ShowReleaseNotes = $true }
+          if (-not [string]::IsNullOrWhiteSpace($env:INPUT_VERSION)) {
+            $params['Version'] = $env:INPUT_VERSION
+          }
+          $notes = ./scripts/Publish-ModuleRelease.ps1 @params
+
+          $result = if ($env:INPUT_DRY_RUN -eq 'true') { 'validated (dry run, not uploaded)' } else { 'published' }
           @(
             '### PowerShell Gallery release'
             ''
-            '- Module: `posh-git`'
-            "- Version: ``$($env:RELEASE_VERSION)``"
+            "- Module: ``posh-git``"
             "- Result: $result"
+            '- Release notes: from `CHANGELOG.md`'
+            ''
+            $notes
           ) | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8

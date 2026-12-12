@@ -18,3 +18,11 @@
 - Support Windows PowerShell 5.x and PowerShell 7+ (`pwsh`); CI runs both (`.github/workflows/powershell.yml`, `.github/workflows/pwsh.yml`).
 - Preserve exported/public behavior (prompt, `Get-GitStatus`, tab expansion) unless fixing a bug; add/update tests with behavior changes.
 - Tests create temporary git repos; keep them isolated and clean up temp repos.
+- The suite assumes a plain shell: running `Invoke-Pester` from a script that sets `Set-StrictMode -Version Latest` or `$ErrorActionPreference = 'Stop'` fails all 205 tests with missing `$SkipWindowTitleTests` / missing `prompt`. Reset both around the Pester call, as `scripts/Publish-ModuleRelease.ps1` does.
+
+## Releasing
+- `scripts/Publish-ModuleRelease.ps1` stages `src/`, pins the release version, and publishes it; `.github/workflows/publish.yml` runs it from a `v*` tag with maintainer approval.
+- The published version comes from the tag (`v1.2.0`, `v1.2.0-beta1`); `Prerelease = 'alpha'` in `src/posh-git.psd1` is a local-clone marker and is not a release version.
+- Prerelease tags require a three-part version — PowerShellGet rejects `1.1.0.1-alpha`.
+- `Publish-Module` on PowerShellGet 2.2.5 writes polluted `PSIncludes_Function` tags for this module (4000+ chars); PSResourceGet's `Publish-PSResource` produces clean metadata, so it is preferred.
+

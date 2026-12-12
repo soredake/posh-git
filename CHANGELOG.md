@@ -1,5 +1,61 @@
 # posh-git Release History
 
+## [1.1.0.1] - 2026-12-12
+
+Fork of [dahlbyk/posh-git](https://github.com/dahlbyk/posh-git) with faster status
+parsing, a faster module import and better tab completion. The entries below are
+written for the people who use the fork; the release workflow publishes the
+section for the released version verbatim, so it reads like a change note rather
+than a dump of commit subjects.
+
+### Added
+
+- `$GitPromptSettings.EnableBackgroundStatus` computes the Git status in a
+  background process, so the prompt shows the last known status while the next
+  one is computed instead of waiting for a slow repository. `BackgroundStatusTimeout`
+  (default: 100 ms) controls how long the prompt waits; the branch is always read
+  from Git, so it is never out of date.
+- `$GitPromptSettings.AutoRefreshIndex` (enabled by default) lets Git refresh the
+  index when it computes the status, so repositories that process large files
+  through a clean filter (e.g. Git LFS) are not re-filtered on every prompt. When
+  another Git process holds the index lock, the status is retried with
+  `--no-optional-locks`.
+- `$GitTabSettings.EnableRemoteBranchCompletion` (default: `$true`) controls
+  whether remote branches are completed for `git checkout` / `git switch`; disabling
+  it also stops posh-git from asking Git for them, which makes completion faster
+  in repositories with many remote branches.
+- `$global:PoshGit_InitProps` lets you supply the Git version and extensions before
+  the import, so a slow or virus-scanned `git` does not delay the import.
+
+### Changed
+
+- The status is read with `git status --porcelain=v2 --branch` and parsed without
+  a regular expression per line, and branch names come from a format-based branch
+  list, so the prompt is about twice as fast in repositories with many changed
+  files and reads names with spaces or special characters correctly.
+- The stash count is read from the `refs/stash` reflog instead of the slow
+  `git stash list`, which is itself a script that runs `git log`.
+- Importing the module no longer runs `git help -a`; the Git command list and the
+  `flow` extension are completed lazily, on first completion.
+- The Git status cache is treated as an optimization: when the
+  `GitStatusCachePoshClient` module is missing or the cache service errors, posh-git
+  warns once and reads the status from Git instead of failing or showing
+  `CACHE ERROR`.
+- Cherry-pick and revert state is detected with Git's newer reftable reference
+  storage as well as the classic files in `.git`, and conflict state comes from the
+  unmerged entries of the porcelain v2 status.
+
+### Fixed
+
+- File name completion (`git add <tab>`, …) works even when no status is cached,
+  and no longer falls back to offering every file in the repository including `.git`.
+- `git flow` branch completion completes the name without the type prefix, looks the
+  prefix up the way git flow does (local, global, then system config), and no longer
+  throws `ArgumentNullException` on Windows PowerShell 5.1.
+- Tab completion suggests `--rebase-merges` instead of the deprecated
+  `--preserve-merges`.
+- Pseudo-ref detection works with newer Git that uses the reftable reference format.
+
 ## 1.1.0 - March 31, 2022
 
 ### Added

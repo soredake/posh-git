@@ -3,3 +3,6 @@ VERSION
 *.nupkg
 obj
 .history
+
+# Local debug probes; AGENTS.md keeps throwaway scripts here.
+scratch/

@@ -367,9 +367,11 @@ Describe 'Default Prompt WindowTitle Tests' -Skip:$SkipWindowTitleTests {
         [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
         $homePath = [regex]::Escape((GetHomePath))
         [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
-        $repoAdminRegex = '^Admin: posh-git \[master\] - PowerShell \d+\.\d+ (\d\d-bit )?\(\d+\)$'
+        $repoName = Split-Path (Split-Path $PSScriptRoot -Parent) -Leaf
         [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
-        $repoRegex = '^posh-git \[master\] - PowerShell \d+\.\d+ (\d\d-bit )?\(\d+\)$'
+        $repoAdminRegex = '^Admin: ' + [regex]::Escape($repoName) + ' \[master\] - PowerShell \d+\.\d+ (\d\d-bit )?\(\d+\)$'
+        [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
+        $repoRegex = '^' + [regex]::Escape($repoName) + ' \[master\] - PowerShell \d+\.\d+ (\d\d-bit )?\(\d+\)$'
         [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
         $nonRepoAdminRegex = '^Admin: ' + $homePath + ' - PowerShell \d+\.\d+ (\d\d-bit )?\(\d+\)$'
         [System.Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseDeclaredVarsMoreThanAssigments', '')]
@@ -426,10 +428,10 @@ M test/Baz.Tests.ps1
             Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             if (& $module { $IsAdmin }) {
-                $title | Should -Match '^daboss: poshgit == posh-git / master$'
+                $title | Should -Match ("^daboss: poshgit == " + [regex]::Escape($repoName) + ' / master$')
             }
             else {
-                $title | Should -Match '^loser: poshgit == posh-git / master$'
+                $title | Should -Match ("^loser: poshgit == " + [regex]::Escape($repoName) + ' / master$')
             }
         }
 
@@ -440,10 +442,10 @@ M test/Baz.Tests.ps1
             Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             if (& $module { $IsAdmin }) {
-                $title | Should -Match '^daboss: poshgit == posh-git / master$'
+                $title | Should -Match ("^daboss: poshgit == " + [regex]::Escape($repoName) + ' / master$')
             }
             else {
-                $title | Should -Match '^loser: poshgit == posh-git / master$'
+                $title | Should -Match ("^loser: poshgit == " + [regex]::Escape($repoName) + ' / master$')
             }
         }
 

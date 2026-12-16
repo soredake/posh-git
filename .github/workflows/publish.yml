@@ -1,7 +1,7 @@
 name: Publish to PowerShell Gallery
 
 # Release flow:
-#   1. Bump ModuleVersion in src/posh-git.psd1 and add a CHANGELOG.md section.
+#   1. Bump ModuleVersion in src/posh-git-fork.psd1 and add a CHANGELOG.md section.
 #   2. Commit and push.
 #   3. Tag the commit `v<ModuleVersion>`, using the changelog section as the
 #      annotated tag message so the tag page carries the release notes:
@@ -34,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish, e.g. 1.2.0 or 1.2.0-beta1. Defaults to the ModuleVersion in src/posh-git.psd1.'
+        description: 'Version to publish, e.g. 1.2.0 or 1.2.0-beta1. Defaults to the ModuleVersion in src/posh-git-fork.psd1.'
         required: false
         type: string
       dry_run:
@@ -125,7 +125,7 @@ jobs:
           @(
             '### PowerShell Gallery release'
             ''
-            "- Module: ``posh-git``"
+            "- Module: ``posh-git-fork``"
             "- Result: $result"
             '- Release notes: from `CHANGELOG.md`'
             ''

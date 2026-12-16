@@ -29,7 +29,7 @@ Describe 'Utils Function Tests' {
             Get-FileEncoding $profilePath | Should -Be $expectedEncoding
             $content = Get-Content $profilePath
             $content.Count | Should -Be 2
-            $nativePath = MakeNativePath $modulePath\posh-git.psd1
+            $nativePath = MakeNativePath $modulePath\posh-git-fork.psd1
             @($content)[1] | Should -BeExactly "Import-Module '$nativePath'"
         }
         It 'Creates profile file if it does not exist that imports from module path' {
@@ -51,7 +51,7 @@ Describe 'Utils Function Tests' {
             Get-FileEncoding $profilePath | Should -Be $expectedEncoding
             $content = Get-Content $profilePath
             $content.Count | Should -Be 2
-            @($content)[1] | Should -BeExactly "Import-Module posh-git"
+            @($content)[1] | Should -BeExactly "Import-Module posh-git-fork"
         }
         It 'Creates profile file if the profile dir does not exist' {
             # Use $profilePath as missing parent directory (auto-cleanup)
@@ -68,7 +68,7 @@ Describe 'Utils Function Tests' {
         It 'Does not modify profile that already refers to posh-git' {
             $profileContent = @'
 Import-Module PSCX
-Import-Module posh-git
+Import-Module posh-git-fork
 '@
             Set-Content $profilePath -Value $profileContent -Encoding Ascii
 
@@ -98,7 +98,7 @@ New-Alias pscore C:\Users\Keith\GitHub\rkeithhill\PowerShell\src\powershell-win-
             $content = Get-Content $profilePath
             $content.Count | Should -Be 5
             $expectedContent = Convert-NativeLineEnding $profileContent
-            $expectedContent += "${newLine}${newLine}Import-Module '$(Join-Path $moduleBasePath posh-git).psd1'"
+            $expectedContent += "${newLine}${newLine}Import-Module '$(Join-Path $moduleBasePath posh-git-fork).psd1'"
             $content -join $newLine | Should -BeExactly $expectedContent
         }
     }
@@ -181,8 +181,8 @@ Import-Module PSCX
         AfterEach {
             Remove-Item $profilePath -ErrorAction SilentlyContinue
         }
-        It 'Detects Import-Module posh-git in profile script' {
-            $profileContent = "Import-Module posh-git"
+        It 'Detects Import-Module posh-git-fork in profile script' {
+            $profileContent = "Import-Module posh-git-fork"
             Set-Content $profilePath -Value $profileContent -Encoding Unicode
             Test-PoshGitImportedInScript $profilePath | Should -Be $true
         }

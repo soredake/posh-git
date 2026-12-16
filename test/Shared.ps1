@@ -9,7 +9,7 @@ if ($PSVersionTable.PSVersion.Major -lt 6) {
 }
 
 $modulePath = Convert-Path $PSScriptRoot\..\src
-$moduleManifestPath = "$modulePath\posh-git.psd1"
+$moduleManifestPath = "$modulePath\posh-git-fork.psd1"
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage('PSUseDeclaredVarsMoreThanAssigments', '')]
 $csi = [char]0x1b + "["
@@ -161,7 +161,7 @@ function ResetGitTempRepoWorkingDir($RepoPath, $Branch = 'master') {
 }
 
 Remove-Item Function:\prompt
-Remove-Module posh-git -Force *>$null
+Remove-Module posh-git-fork -Force *>$null
 
 # For Pester testing, enable strict mode inside the posh-git module
 $env:POSHGIT_ENABLE_STRICTMODE = 1

@@ -1,7 +1,7 @@
 @{
 
 # Script module or binary module file associated with this manifest.
-RootModule = 'posh-git.psm1'
+RootModule = 'posh-git-fork.psm1'
 
 # Version number of this module.
 ModuleVersion = '1.1.0.1'
@@ -65,13 +65,13 @@ PrivateData = @{
         Tags = @('git', 'prompt', 'tab', 'tab-completion', 'tab-expansion', 'tabexpansion', 'PSEdition_Core')
 
         # A URL to the license for this module.
-        LicenseUri = 'https://github.com/dahlbyk/posh-git/blob/master/LICENSE.txt'
+        LicenseUri = 'https://github.com/soredake/posh-git-fork/blob/dev/LICENSE.txt'
 
         # A URL to the main website for this project.
-        ProjectUri = 'https://github.com/dahlbyk/posh-git'
+        ProjectUri = 'https://github.com/soredake/posh-git-fork'
 
         # ReleaseNotes of this module
-        ReleaseNotes = 'https://github.com/dahlbyk/posh-git/blob/master/CHANGELOG.md'
+        ReleaseNotes = 'https://github.com/soredake/posh-git-fork/blob/dev/CHANGELOG.md'
 
         # OVERRIDE THIS FIELD FOR PUBLISHED RELEASES - LEAVE AT 'alpha' FOR CLONED/LOCAL REPO USAGE
         Prerelease = 'alpha'

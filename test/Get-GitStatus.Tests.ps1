@@ -10,7 +10,7 @@ Describe 'Get-GitStatus Tests' {
         }
 
         It 'Returns the correct branch name' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -23,7 +23,7 @@ Describe 'Get-GitStatus Tests' {
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.Branch | Should -Be "rkeithill/more-status-tests"
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $false
@@ -40,7 +40,7 @@ Describe 'Get-GitStatus Tests' {
 
 
         It 'Returns the correct number of added untracked working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -55,7 +55,7 @@ Describe 'Get-GitStatus Tests' {
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $true
             $status.HasWorking | Should -Be $true
@@ -67,7 +67,7 @@ Describe 'Get-GitStatus Tests' {
             $status.Working.Added[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of added working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -82,7 +82,7 @@ Describe 'Get-GitStatus Tests' {
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $true
             $status.HasWorking | Should -Be $true
@@ -94,7 +94,7 @@ Describe 'Get-GitStatus Tests' {
             $status.Working.Added[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of deleted working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -109,7 +109,7 @@ Describe 'Get-GitStatus Tests' {
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $true
@@ -121,7 +121,7 @@ Describe 'Get-GitStatus Tests' {
             $status.Working.Deleted[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of modified working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -136,7 +136,7 @@ Describe 'Get-GitStatus Tests' {
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $true
@@ -148,7 +148,7 @@ Describe 'Get-GitStatus Tests' {
             $status.Working.Modified[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of unmerged working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -163,7 +163,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $true
@@ -175,7 +175,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Working.Unmerged[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of mixed working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -193,7 +193,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $false
             $status.HasUntracked | Should -Be $true
             $status.HasWorking | Should -Be $true
@@ -209,7 +209,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Returns the correct number of added index files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -224,7 +224,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -236,7 +236,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Index.Added[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of deleted index files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -251,7 +251,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -263,7 +263,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Index.Deleted[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of copied index files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -278,7 +278,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -290,7 +290,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Index.Modified[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of modified index files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -305,7 +305,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -317,7 +317,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Index.Modified[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of modified index files for a rename' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -331,7 +331,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -342,7 +342,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Index.Modified[0] | Should -Be "README.md"
         }
         It 'Returns the correct number of unmerged index files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -357,7 +357,7 @@ u U. N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -369,7 +369,7 @@ u U. N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Index.Unmerged[1] | Should -Be "test/Bar.Tests.ps1"
         }
         It 'Returns the correct number of mixed index files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -388,7 +388,7 @@ u U. N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $false
             $status.HasWorking | Should -Be $false
@@ -405,7 +405,7 @@ u U. N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Returns the correct number of mixed index and working files' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -429,7 +429,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             }
 
             $status = Get-GitStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $status.HasIndex | Should -Be $true
             $status.HasUntracked | Should -Be $true
             $status.HasWorking | Should -Be $true
@@ -459,7 +459,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             # does not take a long time to appear (#314).
             $manyFiles = 1..2000 | ForEach-Object { "1 .M N... 100644 100644 100644 2222222222222222222222222222222222222222 3333333333333333333333333333333333333333 test/Modified$_.Tests.ps1" }
 
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -478,7 +478,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
             $status.Working.Modified[1999] | Should -Be 'test/Modified2000.Tests.ps1'
         }
         It 'Parses a path that contains a space' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -503,7 +503,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Returns the upstream and the number of commits the branch is ahead and behind' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -528,7 +528,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         It 'Reports a branch whose upstream is gone' {
             # Git does not report the number of commits the branch is ahead
             # and behind, when the upstream does not exist.
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -550,7 +550,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Does not use the marker of a detached HEAD as the branch' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -573,7 +573,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Returns the branch of a repository without any commit' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -590,7 +590,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Parses a renamed file as the file that it was renamed from' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -686,7 +686,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Falls back to Git when the status cache is not available' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -704,7 +704,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
                 Get-ThisCommandDoesNotExist
             }
             try {
-                Mock -ModuleName posh-git Get-GitStatusFromCache {
+                Mock -ModuleName posh-git-fork Get-GitStatusFromCache {
                     Get-ThisCommandDoesNotExist
                 }
 
@@ -727,7 +727,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         }
 
         It 'Falls back to Git when the status cache returns an error' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -745,7 +745,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
                 [PSCustomObject]@{ Error = 'the cache service is not running' }
             }
             try {
-                Mock -ModuleName posh-git Get-GitStatusFromCache {
+                Mock -ModuleName posh-git-fork Get-GitStatusFromCache {
                     [PSCustomObject]@{ Error = 'the cache service is not running' }
                 }
 
@@ -777,7 +777,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         It 'Lets Git update the index when the status is computed' {
             $global:capturedGitArgs = @()
 
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $global:capturedGitArgs = @($args)
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
@@ -809,7 +809,7 @@ u .U N... 100644 100644 100644 100644 2222222222222222222222222222222222222222 3
         It 'Does not let Git update the index when AutoRefreshIndex is disabled' {
             $global:capturedGitArgs = @()
 
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 $global:capturedGitArgs = @($args)
                 $OFS = " "
                 if ($args -contains 'rev-parse') {

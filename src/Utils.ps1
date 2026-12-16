@@ -82,7 +82,7 @@ function Test-Administrator {
     Requires elevated permissions.
 .PARAMETER Force
     Do not check if the specified profile script is already importing
-    posh-git. Just add Import-Module posh-git command.
+    posh-git-fork. Just add Import-Module posh-git-fork command.
 .EXAMPLE
     PS C:\> Add-PoshGitToProfile
     Updates your profile script for the current PowerShell host to import the
@@ -188,7 +188,7 @@ function Add-PoshGitToProfile {
             $sig = Get-AuthenticodeSignature $profilePath
             if ($null -ne $sig.SignerCertificate) {
                 Write-Warning "Skipping add of posh-git import to profile; '$profilePath' appears to be signed."
-                Write-Warning "Add the command 'Import-Module posh-git' to your profile and resign it."
+                Write-Warning "Add the command 'Import-Module posh-git-fork' to your profile and resign it."
                 return
             }
         }
@@ -196,10 +196,10 @@ function Add-PoshGitToProfile {
 
     # Check if the location of this module file is in the PSModulePath
     if (Test-InPSModulePath $ModuleBasePath) {
-        $profileContent = "`nImport-Module posh-git"
+        $profileContent = "`nImport-Module posh-git-fork"
     }
     else {
-        $modulePath = Join-Path $ModuleBasePath posh-git.psd1
+        $modulePath = Join-Path $ModuleBasePath posh-git-fork.psd1
         $profileContent = "`nImport-Module '$modulePath'"
     }
 
@@ -211,7 +211,7 @@ function Add-PoshGitToProfile {
         }
     }
 
-    if ($PSCmdlet.ShouldProcess($profilePath, "Add 'Import-Module posh-git' to profile")) {
+    if ($PSCmdlet.ShouldProcess($profilePath, "Add 'Import-Module posh-git-fork' to profile")) {
         Add-Content -LiteralPath $profilePath -Value $profileContent -Encoding UTF8
     }
 }
@@ -309,7 +309,7 @@ function Remove-PoshGitFromProfile {
             $sig = Get-AuthenticodeSignature $profilePath
             if ($null -ne $sig.SignerCertificate) {
                 Write-Warning "Skipping removal of posh-git import from profile; '$profilePath' appears to be signed."
-                Write-Warning "Remove the command 'Import-Module posh-git' from your profile and resign it."
+                Write-Warning "Remove the command 'Import-Module posh-git-fork' from your profile and resign it."
                 return
             }
         }
@@ -325,7 +325,7 @@ function Remove-PoshGitFromProfile {
             if($line -like '. *posh-git*profile.example.ps1*') {
                 continue;
             }
-            if($line -like 'Import-Module *\posh-git.psd1*') {
+            if($line -like 'Import-Module *\posh-git-fork.psd1*') {
                 continue;
             }
             $newProfile += $line

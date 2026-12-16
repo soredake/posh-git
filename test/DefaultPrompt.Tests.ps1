@@ -82,7 +82,7 @@ Describe 'Default Prompt Tests - NO ANSI' {
         }
 
         It 'Returns the expected prompt string with status' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -99,13 +99,13 @@ Describe 'Default Prompt Tests - NO ANSI' {
             }
 
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetHomeRelPath $PSScriptRoot
             $res | Should -BeExactly "$(Get-PromptConnectionInfo)$path [master +1 ~0 -0 | +0 ~1 -1 !]> "
         }
 
         It 'Returns the expected prompt string with changed PathStatusSeparator' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -119,13 +119,13 @@ Describe 'Default Prompt Tests - NO ANSI' {
             }
             $GitPromptSettings.PathStatusSeparator.Text = ' !! '
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetHomeRelPath $PSScriptRoot
             $res | Should -BeExactly "$(Get-PromptConnectionInfo)$path !! [master]> "
         }
 
         It 'Returns the expected prompt string with expanded PathStatusSeparator' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -139,13 +139,13 @@ Describe 'Default Prompt Tests - NO ANSI' {
             }
             $GitPromptSettings.PathStatusSeparator.Text = ' - $(6*7) '
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetHomeRelPath $PSScriptRoot
             $res | Should -BeExactly "$(Get-PromptConnectionInfo)$path - 42 [master]> "
         }
 
         It 'Returns the expected prompt string with DefaultPromptAbbreviateGitDirectory disabled' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -159,7 +159,7 @@ Describe 'Default Prompt Tests - NO ANSI' {
             }
             $GitPromptSettings.DefaultPromptAbbreviateGitDirectory = $false
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetGitRelPath $PSScriptRoot
             # Restore default
             $GitPromptSettings.DefaultPromptAbbreviateGitDirectory = $false
@@ -167,7 +167,7 @@ Describe 'Default Prompt Tests - NO ANSI' {
         }
 
         It 'Returns the expected prompt string with DefaultPromptAbbreviateGitDirectory enabled (root)' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -183,7 +183,7 @@ Describe 'Default Prompt Tests - NO ANSI' {
             $gitRootPath = Split-Path $PSScriptRoot -Parent
             Set-Location $gitRootPath
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetGitRelPath $gitRootPath
             # Restore default
             Set-Location $PSScriptRoot
@@ -192,7 +192,7 @@ Describe 'Default Prompt Tests - NO ANSI' {
         }
 
         It 'Returns the expected prompt string with DefaultPromptAbbreviateGitDirectory enabled (subfolder)' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -206,7 +206,7 @@ Describe 'Default Prompt Tests - NO ANSI' {
             }
             $GitPromptSettings.DefaultPromptAbbreviateGitDirectory = $true
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetGitRelPath $PSScriptRoot
             # Restore default
             $GitPromptSettings.DefaultPromptAbbreviateGitDirectory = $false
@@ -298,7 +298,7 @@ Describe 'Default Prompt Tests - ANSI' {
         }
 
         It 'Returns the expected prompt string with status' {
-            Mock -ModuleName posh-git git {
+            Mock -ModuleName posh-git-fork git {
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
                     return $res
@@ -314,13 +314,13 @@ Describe 'Default Prompt Tests - ANSI' {
             }
 
             $res = &$prompt
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetHomeRelPath $PSScriptRoot
             $res | Should -BeExactly "$(Get-PromptConnectionInfo)$path ${csi}93m[${csi}39m${csi}96mmaster${csi}39m${csi}32m +1${csi}39m${csi}32m ~0${csi}39m${csi}32m -0${csi}39m${csi}93m |${csi}39m${csi}31m +0${csi}39m${csi}31m ~1${csi}39m${csi}31m -1${csi}39m${csi}31m !${csi}39m${csi}93m]${csi}39m> "
         }
 
         It 'Returns the expected prompt string with changed PathStatusSeparator' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -335,12 +335,12 @@ Describe 'Default Prompt Tests - ANSI' {
             $GitPromptSettings.PathStatusSeparator.Text = ' !! '
             $GitPromptSettings.PathStatusSeparator.BackgroundColor = [ConsoleColor]::White
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetHomeRelPath $PSScriptRoot
             $res | Should -BeExactly "$(Get-PromptConnectionInfo)$path${csi}107m !! ${csi}49m${csi}93m[${csi}39m${csi}96mmaster${csi}39m${csi}93m]${csi}39m> "
         }
         It 'Returns the expected prompt string with expanded PathStatusSeparator' {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -355,7 +355,7 @@ Describe 'Default Prompt Tests - ANSI' {
             $GitPromptSettings.PathStatusSeparator.Text = ' [$(hostname)] '
             $GitPromptSettings.PathStatusSeparator.BackgroundColor = [ConsoleColor]::White
             $res = [string](&$prompt *>&1)
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $path = GetHomeRelPath $PSScriptRoot
             $res | Should -BeExactly "$(Get-PromptConnectionInfo)$path${csi}107m [$(hostname)] ${csi}49m${csi}93m[${csi}39m${csi}96mmaster${csi}39m${csi}93m]${csi}39m> "
         }
@@ -386,7 +386,7 @@ Describe 'Default Prompt WindowTitle Tests' -Skip:$SkipWindowTitleTests {
 
     Context 'In a Git repo' {
         BeforeAll {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -406,7 +406,7 @@ M test/Baz.Tests.ps1
         It 'Default GitPromptSettings.WindowTitle sets the expected Window title text' {
             Set-Location $PSScriptRoot
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             if (& $module { $IsAdmin }) {
                 $title | Should -Match $repoAdminRegex
@@ -423,7 +423,7 @@ M test/Baz.Tests.ps1
                 "$(if ($admin) {'daboss:'} else {'loser:'}) poshgit == $($s.RepoName) / $($s.Branch)"
             }
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             if (& $module { $IsAdmin }) {
                 $title | Should -Match '^daboss: poshgit == posh-git / master$'
@@ -437,7 +437,7 @@ M test/Baz.Tests.ps1
             Set-Location $PSScriptRoot
             $GitPromptSettings.WindowTitle = '$(if ($IsAdmin) {"daboss:"} else {"loser:"}) poshgit == $($GitStatus.RepoName) / $($GitStatus.Branch)'
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             if (& $module { $IsAdmin }) {
                 $title | Should -Match '^daboss: poshgit == posh-git / master$'
@@ -451,7 +451,7 @@ M test/Baz.Tests.ps1
             Set-Location $PSScriptRoot
             $GitPromptSettings.WindowTitle = $null
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             $title | Should -Match '^(Windows )?PowerShell'
         }
@@ -460,7 +460,7 @@ M test/Baz.Tests.ps1
             Set-Location $PSScriptRoot
             $GitPromptSettings.WindowTitle = $false
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             $title | Should -Match '^(Windows )?PowerShell'
         }
@@ -469,7 +469,7 @@ M test/Baz.Tests.ps1
             Set-Location $PSScriptRoot
             $GitPromptSettings.WindowTitle = ''
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             $title | Should -Match '^(Windows )?PowerShell'
         }
@@ -491,7 +491,7 @@ M test/Baz.Tests.ps1
 
     Context 'Moving in and out of a Git repo' {
         BeforeAll {
-            Mock -ModuleName posh-git -CommandName git {
+            Mock -ModuleName posh-git-fork -CommandName git {
                 $OFS = " "
                 if ($args -contains 'rev-parse') {
                     $res = Invoke-Expression "&$gitbin $args"
@@ -520,7 +520,7 @@ M test/Baz.Tests.ps1
 
             Set-Location $PSScriptRoot
             & $GitPromptScriptBlock 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $title = $Host.UI.RawUI.WindowTitle
             if (& $module { $IsAdmin }) {
                 $title | Should -Match $repoAdminRegex
@@ -547,7 +547,7 @@ M test/Baz.Tests.ps1
                 $originalTitle = & $module { $OriginalWindowTitle }
                 $originalTitle | Should -Not -BeNullOrEmpty
 
-                Remove-Module posh-git -Force *>$null
+                Remove-Module posh-git-fork -Force *>$null
                 $title = $Host.UI.RawUI.WindowTitle
                 $title | Should -eq $originalTitle
             }

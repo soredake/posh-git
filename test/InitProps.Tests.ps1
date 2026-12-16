@@ -10,7 +10,7 @@ Describe 'Module Initialization Properties Tests' {
     }
 
     It 'Installs the prompt by default' {
-        $poshGitPrompt = (& (Get-Module posh-git) { $script:GitPromptScriptBlock }).ToString()
+        $poshGitPrompt = (& (Get-Module posh-git-fork) { $script:GitPromptScriptBlock }).ToString()
 
         (Get-Command prompt).Definition | Should -Be $poshGitPrompt
     }
@@ -22,7 +22,7 @@ Describe 'Module Initialization Properties Tests' {
 
         Import-Module $moduleManifestPath -ArgumentList $true, $false -Force
 
-        $poshGitPrompt = (& (Get-Module posh-git) { $script:GitPromptScriptBlock }).ToString()
+        $poshGitPrompt = (& (Get-Module posh-git-fork) { $script:GitPromptScriptBlock }).ToString()
         $currentPrompt = (Get-Command prompt -ErrorAction SilentlyContinue).Definition
         $currentPrompt | Should -Not -Be $poshGitPrompt
     }
@@ -34,7 +34,7 @@ Describe 'Module Initialization Properties Tests' {
 
         Import-Module $moduleManifestPath -ArgumentList $true, $false -Force
 
-        $version = & (Get-Module posh-git) { $script:GitVersion }
+        $version = & (Get-Module posh-git-fork) { $script:GitVersion }
         $version | Should -Be ([System.Version]'2.39.2')
     }
 
@@ -45,7 +45,7 @@ Describe 'Module Initialization Properties Tests' {
 
         Import-Module $moduleManifestPath -ArgumentList $true, $false -Force
 
-        $module = Get-Module posh-git
+        $module = Get-Module posh-git-fork
         $result = & $module GitTabExpansionInternal 'git flo'
         $result | Should -BeExactly 'flow'
     }

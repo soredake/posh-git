@@ -1,5 +1,5 @@
 ﻿TOPIC
-    posh-git
+    posh-git-fork
 
 SHORT DESCRIPTION
     posh-git integrates Git and PowerShell providing tab completion of Git
@@ -20,7 +20,7 @@ LONG DESCRIPTION
     information when the current directory is located in a Git repository.
 
 RELEASE NOTES
-    See https://github.com/dahlbyk/posh-git/blob/master/CHANGELOG.md
+    See https://github.com/soredake/posh-git-fork/blob/dev/CHANGELOG.md
 
 GIT TAB COMPLETION
     You can tab complete most common Git subcommands e.g.:
@@ -135,7 +135,7 @@ GIT STATUS SUMMARY
 
 USAGE AND CUSTOMIZATION
     You need to import the posh-git module into your PowerShell session to
-    use it.  Execute "Import-Module posh-git" to do this. After posh-git has
+    use it.  Execute "Import-Module posh-git-fork" to do this. After posh-git has
     been imported, you can execute the command "Add-PoshGitToProfile" to have
     your PowerShell profile updated to import posh-git whenever PowerShell
     starts.

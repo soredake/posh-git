@@ -2,7 +2,7 @@
 . $PSScriptRoot\Shared.ps1
 
 Describe 'Test-GitVersion' {
-    InModuleScope 'posh-git' {
+    InModuleScope posh-git-fork {
         It 'Returns true for Git for Windows newer than 2.15 (<_>)' -ForEach @(
             'git version 2.33.0.rc2.windows.1',
             'git version 2.33.0-rc2.windows.1',

@@ -4,7 +4,7 @@ BeforeAll {
 
 Describe 'Write-VcsStatus Tests' {
     BeforeAll {
-        Mock -ModuleName posh-git -CommandName git {
+        Mock -ModuleName posh-git-fork -CommandName git {
             $OFS = " "
             if ($args -contains 'rev-parse') {
                 $res = Invoke-Expression "&$gitbin $args"
@@ -32,7 +32,7 @@ M test/Baz.Tests.ps1
             # Verify that we are getting write-host output first
             $OFS = ''
             $res = Write-VcsStatus 6>&1
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             "$res" | Should -BeExactly " [master +1 ~0 -0 ~]"
 
             # Verify that there is no return value i.e. we get $null
@@ -50,7 +50,7 @@ M test/Baz.Tests.ps1
 
         It 'Returns status output from Write-VcsStatus as string' {
             $res = Write-VcsStatus
-            Should -Invoke -ModuleName posh-git -CommandName git -Exactly 1
+            Should -Invoke -ModuleName posh-git-fork -CommandName git -Exactly 1
             $res | Should -BeExactly " ${csi}93m[${csi}39m${csi}96mmaster${csi}39m${csi}32m +1${csi}39m${csi}32m ~0${csi}39m${csi}32m -0${csi}39m${csi}96m ~${csi}39m${csi}93m]${csi}39m"
         }
     }

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Stages, validates and publishes the posh-git module to a PowerShell repository.
+    Stages, validates and publishes the posh-git-fork module to a PowerShell repository.
 
 .DESCRIPTION
     Copies src/ to a staging directory, pins the manifest version, removes the
@@ -10,8 +10,8 @@
     and Pester gates from this repository, then publishes the staged copy.
 
     The published version comes from, in order: the v* tag that triggered the
-    build, -Version, or src/posh-git.psd1. Publishing only ever reads from the
-    staged copy, so src/posh-git.psd1 keeps Prerelease = 'alpha' for local use.
+    build, -Version, or src/posh-git-fork.psd1. Publishing only ever reads from the
+    staged copy, so src/posh-git-fork.psd1 keeps Prerelease = 'alpha' for local use.
 
     Use -WhatIf to stage and validate without uploading anything.
 
@@ -25,7 +25,7 @@
 .PARAMETER Version
     Version to publish, e.g. 1.2.0 or 1.2.0-beta1. Defaults to the version
     taken from a v* tag when the script runs in a release build, otherwise to
-    src/posh-git.psd1.
+    src/posh-git-fork.psd1.
 
 .PARAMETER ShowReleaseNotes
     Print the CHANGELOG.md section for the release version and exit. Use it as
@@ -156,7 +156,7 @@ function Get-ChangeLogSection {
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $sourcePath = Join-Path $repoRoot 'src'
-$sourceManifestPath = Join-Path $sourcePath 'posh-git.psd1'
+$sourceManifestPath = Join-Path $sourcePath 'posh-git-fork.psd1'
 $manifestFileName = Split-Path -Leaf $sourceManifestPath
 $analyzerSettings = Join-Path $repoRoot 'PSScriptAnalyzerSettings.psd1'
 $testPath = Join-Path $repoRoot 'test'
@@ -172,7 +172,7 @@ if (-not $ShowReleaseNotes -and -not $AllowDirtyWorkTree -and (Get-Command git -
     }
 }
 
-Write-Step "Reading module metadata from src/posh-git.psd1"
+Write-Step "Reading module metadata from src/posh-git-fork.psd1"
 $sourceManifest = Test-ModuleManifest -Path $sourceManifestPath
 $moduleName = $sourceManifest.Name
 $psData = if ($sourceManifest.PrivateData) { $sourceManifest.PrivateData['PSData'] } else { $null }
@@ -188,7 +188,7 @@ if ($tagRef -like 'refs/tags/v*') {
 if ($tagVersion) {
     $tagBase = $tagVersion -replace '-.*$', ''
     if ($tagBase -ne $sourceManifest.Version.ToString()) {
-        throw "Tag v$tagVersion does not match ModuleVersion $($sourceManifest.Version) in src/posh-git.psd1. Bump ModuleVersion and CHANGELOG.md, then re-tag."
+        throw "Tag v$tagVersion does not match ModuleVersion $($sourceManifest.Version) in src/posh-git-fork.psd1. Bump ModuleVersion and CHANGELOG.md, then re-tag."
     }
     if ($Version -and $Version -ne $tagVersion) {
         throw "Tag v$tagVersion and -Version $Version disagree."
@@ -254,7 +254,7 @@ $stagingRoot = if ($StagingPath) {
     $StagingPath
 }
 else {
-    Join-Path ([System.IO.Path]::GetTempPath()) ("posh-git-publish-" + [guid]::NewGuid().ToString('N'))
+    Join-Path ([System.IO.Path]::GetTempPath()) ("posh-git-fork-publish-" + [guid]::NewGuid().ToString('N'))
 }
 
 # Publish-Module only accepts a folder whose name matches the module, so stage into
@@ -304,7 +304,7 @@ try {
     $exportDiff = Compare-Object -ReferenceObject @($sourceManifest.ExportedFunctions.Keys) -DifferenceObject @($stagedManifest.ExportedFunctions.Keys)
     if ($exportDiff) {
         $details = $exportDiff | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }
-        throw "Staged module exports differ from src/posh-git.psd1:`n$($details -join [Environment]::NewLine)"
+        throw "Staged module exports differ from src/posh-git-fork.psd1:`n$($details -join [Environment]::NewLine)"
     }
 
     if (-not $SkipTests) {

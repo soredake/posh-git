@@ -1,8 +1,8 @@
-# posh-git
+# posh-git-fork
 
-[![Join the chat at https://gitter.im/dahlbyk/posh-git][gitter-img]][gitter]
+A fork of [dahlbyk/posh-git](https://github.com/dahlbyk/posh-git), published on the PowerShell Gallery as `posh-git-fork`.
+
 [![PowerShell Gallery][psgallery-img]][psgallery-site]
-[![posh-git on Chocolatey][choco-img]][choco-site]
 
 Table of contents:
 
@@ -31,7 +31,7 @@ branch names e.g.: `git pull or<tab> ma<tab>` tab completes to `git pull origin 
 
 ## Fork features
 
-This fork ([soredake/posh-git](https://github.com/soredake/posh-git)) adds performance, correctness and completion
+This fork ([soredake/posh-git-fork](https://github.com/soredake/posh-git-fork)) adds performance, correctness and completion
 improvements on top of [dahlbyk/posh-git](https://github.com/dahlbyk/posh-git). Everything below works on both Windows
 PowerShell 5.1 and PowerShell Core (6+), and the implementation uses modern Git features when the installed Git
 supports them.
@@ -193,30 +193,30 @@ Before installing posh-git make sure the following prerequisites have been met.
    If not, install Git from [https://git-scm.com](https://git-scm.com).
    If you have Git installed, make sure the path to git is in your PATH environment variable.
 
-### Installing posh-git via PowerShellGet on Linux, macOS and Windows
+### Installing posh-git-fork via PowerShellGet on Linux, macOS and Windows
 
-posh-git is available on the [PowerShell Gallery][psgallery-v1] and can be installed using the built-in PowerShellGet module.
+The fork is published on the [PowerShell Gallery][psgallery-v1] as `posh-git-fork` and can be installed using the built-in PowerShellGet module.
 
 1. Start Windows PowerShell 5.x or PowerShell >= v6 (`pwsh`).
 
 2. Execute one of the following two commands from an elevated PowerShell prompt,
-   depending on whether (A) you've never installed posh-git, or (B) you've already installed a previous version:
+   depending on whether (A) you've never installed posh-git-fork, or (B) you've already installed a previous version:
 
     ```powershell
-    # (A) You've never installed posh-git from the PowerShell Gallery
-    PowerShellGet\Install-Module posh-git -Scope CurrentUser -Force
+    # (A) You've never installed posh-git-fork from the PowerShell Gallery
+    PowerShellGet\Install-Module posh-git-fork -Scope CurrentUser -Force
     ```
 
-    > **NOTE**: If you're asked to trust packages from the PowerShell Gallery, answer `yes` to continue installation of posh-git
+    > **NOTE**: If you're asked to trust packages from the PowerShell Gallery, answer `yes` to continue installation of posh-git-fork
 
     OR
 
     ```powershell
-    # (B) You've already installed a previous version of posh-git from the PowerShell Gallery
-    PowerShellGet\Update-Module posh-git
+    # (B) You've already installed a previous version of posh-git-fork from the PowerShell Gallery
+    PowerShellGet\Update-Module posh-git-fork
     ```
 
-### Installing posh-git via Chocolatey
+### Installing upstream posh-git via Chocolatey
 
 If you prefer to manage posh-git as a Windows package, you can use [Chocolatey](https://chocolatey.org) to install posh-git.
 If you don't have Chocolatey, you can install it from the [Chocolatey Install page](https://chocolatey.org/install).
@@ -226,7 +226,7 @@ With Chocolatey installed, execute the following command to install posh-git:
 choco install poshgit
 ```
 
-### Installing posh-git via Scoop
+### Installing upstream posh-git via Scoop
 
 Another popular package manager for Windows is [Scoop](https://scoop.sh/), which you can also use
  to install posh-git. With Scoop installed, execute these commands to install posh-git and import
@@ -241,9 +241,9 @@ Add-PoshGitToProfile
 ### Installing posh-git Manually
 
 If you need to test/debug changes prior to contributing here, or would otherwise prefer to install posh-git without
-the aid of a package manager, you can execute `Import-Module <path-to-src\posh-git.psd1>`.  For example, if you
+the aid of a package manager, you can execute `Import-Module <path-to-src\posh-git-fork.psd1>`.  For example, if you
 have git cloned posh-git to `~\git\posh-git` you can import this version of posh-git by executing
-`Import-Module ~\git\posh-git\src\posh-git.psd1`.
+`Import-Module ~\git\posh-git\src\posh-git-fork.psd1`.
 
 ## Using posh-git
 
@@ -252,17 +252,17 @@ After you have installed posh-git, you need to configure your PowerShell session
 ### Step 1: Import posh-git
 
 The first step is to import the module into your PowerShell session which will enable git tab completion.
-You can do this with the command `Import-Module posh-git`.
+You can do this with the command `Import-Module posh-git-fork`.
 
 ### Step 2: Import posh-git from your PowerShell profile
 
 You do not want to have to manually execute the `Import-Module` command every time you open a new PowerShell prompt.
 Let's have PowerShell import this module for you in each new PowerShell session.
 We can do this by either executing the command `Add-PoshGitToProfile` or by editing your PowerShell profile script and
-adding the command `Import-Module posh-git`.
+adding the command `Import-Module posh-git-fork`.
 
 If you want posh-git to be available in all your PowerShell hosts (console, ISE, etc) then execute
-`Add-PoshGitToProfile -AllHosts`. This will add a line containing `Import-Module posh-git` to the file
+`Add-PoshGitToProfile -AllHosts`. This will add a line containing `Import-Module posh-git-fork` to the file
 `$profile.CurrentUserAllHosts`.
 
 If you want posh-git to be available in just the current host, then execute `Add-PoshGitToProfile`.
@@ -280,7 +280,7 @@ Open (or create) your profile script with the command `notepad $profile.CurrentU
 In the profile script, add the following line:
 
 ```powershell
-Import-Module posh-git
+Import-Module posh-git-fork
 ```
 
 Save the profile script, then close PowerShell and open a new PowerShell session.
@@ -288,7 +288,7 @@ Type `git fe` and then press <kbd>tab</kbd>. If posh-git has been imported, that
 `git fetch`.
 
 If you want posh-git to detect your own aliases for git, then you *must* have set the alias *before* importing posh-git.
-So if you have `Set-Alias g git` then ensure it is executed before `Import-Module posh-git`, and `g checkout` will
+So if you have `Set-Alias g git` then ensure it is executed before `Import-Module posh-git-fork`, and `g checkout` will
 complete as if you'd typed `git`.
 
 ### Step 3: Speed up the import of the module
@@ -310,7 +310,7 @@ $global:PoshGit_InitProps = @{
     LocalGitExtensions = @{ flow = $true }
 }
 
-Import-Module posh-git
+Import-Module posh-git-fork
 ```
 
 | Property | Description |
@@ -665,7 +665,7 @@ Releases are published to the [PowerShell Gallery][psgallery] from a Git tag, us
 [`scripts/Publish-ModuleRelease.ps1`](scripts/Publish-ModuleRelease.ps1) and the
 [`publish`](.github/workflows/publish.yml) workflow.
 
-1. Bump `ModuleVersion` in `src/posh-git.psd1` and add a `CHANGELOG.md` section.
+1. Bump `ModuleVersion` in `src/posh-git-fork.psd1` and add a `CHANGELOG.md` section.
 1. Commit and push.
 1. Tag the commit `v<ModuleVersion>` with the changelog section as its message,
    then push the tag:
@@ -679,13 +679,12 @@ The tag decides the published version: `v1.2.0` publishes `1.2.0` and
 `v1.2.0-beta1` publishes that prerelease, so `Prerelease = 'alpha'` stays in the
 manifest as the local-clone marker instead of describing a release. The tag's base
 version must match `ModuleVersion`, and PowerShellGet only supports a prerelease suffix
-on a three-part version. A `1.1.0.1` build takes its notes from the `1.1.0` section.
-
+on a three-part version.
 The workflow runs the release script twice. The `validate` job stages the module and
-runs the PSScriptAnalyzer and Pester gates with `-WhatIf`; it needs no approval and no
-secret. The `publish` job then uploads with `-SkipTests` and runs only after `validate`
-passes, under the `powershellgallery` environment, so a maintainer approves the upload
-alone. Release notes for the run summary come from the same `CHANGELOG.md` section.
+runs the PSScriptAnalyzer and Pester gates with `-WhatIf`; it needs no secret. The
+`publish` job then uploads with `-SkipTests` and runs only after `validate` passes, using
+the `PSGALLERY_API_KEY` secret with no manual approval step. On a tag push, a `release`
+job also creates a GitHub Release whose notes are the same `CHANGELOG.md` section.
 
 The script refuses to publish when the tag and the manifest version disagree, when
 `CHANGELOG.md` has no section for the version, when PSScriptAnalyzer reports an issue,
@@ -698,9 +697,8 @@ stage and validate without uploading, `-ShowReleaseNotes` to print the changelog
 section, and `-SkipTests` to reuse gates that already passed.
 
 The workflow needs a `PSGALLERY_API_KEY` repository secret holding a
-[PowerShell Gallery API key][psgallery-api] for the account that owns the module name.
-Publishing under a name already owned by another account fails; rename the module in
-`src/posh-git.psd1` (and `RootModule`) before publishing from a fork.
+[PowerShell Gallery API key][psgallery-api] for the account that owns the
+`posh-git-fork` name. Publishing under a name already owned by another account fails.
 
 To publish locally:
 
@@ -735,9 +733,9 @@ To publish locally:
 
 [choco-img]:       https://img.shields.io/chocolatey/dt/poshgit.svg
 [choco-site]:      https://chocolatey.org/packages/poshgit/
-[psgallery-img]:   https://img.shields.io/powershellgallery/dt/posh-git.svg
-[psgallery-site]:  https://www.powershellgallery.com/packages/posh-git
-[psgallery-v1]:    https://www.powershellgallery.com/packages/posh-git/1.0.0
+[psgallery-img]:   https://img.shields.io/powershellgallery/dt/posh-git-fork.svg
+[psgallery-site]:  https://www.powershellgallery.com/packages/posh-git-fork
+[psgallery-v1]:    https://www.powershellgallery.com/packages/posh-git-fork
 [w3c-colors]:      https://www.w3schools.com/colors/colors_names.asp
 
 [posh-sshell-url]: https://github.com/dahlbyk/posh-sshell

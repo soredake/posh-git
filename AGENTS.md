@@ -1,8 +1,8 @@
-# Agent notes (posh-git)
+# Agent notes (posh-git-fork)
 
 ## Scope / layout
-- PowerShell module (fork of dahlbyk/posh-git). Active development is on `dev`.
-- `src/` = module source (`posh-git.psm1` loader, feature scripts, `posh-git.psd1` manifest). `test/` = Pester tests (`*.Tests.ps1`, helpers in `test/Shared.ps1`). `README.md`/`CHANGELOG.md` document behavior.
+- PowerShell module (fork of dahlbyk/posh-git), published on the PowerShell Gallery as `posh-git-fork`. Active development is on `dev`.
+- `src/` = module source (`posh-git-fork.psm1` loader, feature scripts, `posh-git-fork.psd1` manifest). `test/` = Pester tests (`*.Tests.ps1`, helpers in `test/Shared.ps1`). `README.md`/`CHANGELOG.md` document behavior.
 - Do not commit local `scratch/` directories or temporary debug artifacts.
 
 ## Local validation
@@ -21,10 +21,10 @@
 - The suite assumes a plain shell: running `Invoke-Pester` from a script that sets `Set-StrictMode -Version Latest` or `$ErrorActionPreference = 'Stop'` fails all 205 tests with missing `$SkipWindowTitleTests` / missing `prompt`. Reset both around the Pester call, as `scripts/Publish-ModuleRelease.ps1` does.
 
 ## Releasing
-- `scripts/Publish-ModuleRelease.ps1` stages `src/`, pins the release version, and publishes it; `.github/workflows/publish.yml` runs it from a `v*` tag with maintainer approval.
-- The workflow gates in a `validate` job (no environment, no secrets) and uploads in a `publish` job that needs it, so approval covers the upload alone.
+- `scripts/Publish-ModuleRelease.ps1` stages `src/`, pins the release version, and publishes it; `.github/workflows/publish.yml` runs it from a `v*` tag.
+- The workflow gates in a `validate` job (no secrets) and uploads in a `publish` job that needs it and runs automatically using the repository secret `PSGALLERY_API_KEY`; there is no approval environment. The API key must own the published name `posh-git-fork`.
 - `CHANGELOG.md` is the release-notes source: a release without a section for its version is refused, and `-ShowReleaseNotes` prints the section for the annotated tag message.
-- The published version comes from the tag (`v1.2.0`, `v1.2.0-beta1`); `Prerelease = 'alpha'` in `src/posh-git.psd1` is a local-clone marker and is not a release version.
+- The published version comes from the tag (`v1.2.0`, `v1.2.0-beta1`); `Prerelease = 'alpha'` in `src/posh-git-fork.psd1` is a local-clone marker and is not a release version.
 - Prerelease tags require a three-part version — PowerShellGet rejects `1.1.0.1-alpha`.
 - `Publish-Module` on PowerShellGet 2.2.5 writes polluted `PSIncludes_Function` tags for this module (4000+ chars); PSResourceGet's `Publish-PSResource` produces clean metadata, so it is preferred.
 

@@ -29,6 +29,9 @@ than a dump of commit subjects.
 
 ### Changed
 
+- The fork is published on the PowerShell Gallery as `posh-git-fork` (the upstream
+  `posh-git` name belongs to dahlbyk), so install and import it as `posh-git-fork`; the
+  repository is now https://github.com/soredake/posh-git-fork.
 - The status is read with `git status --porcelain=v2 --branch` and parsed without
   a regular expression per line, and branch names come from a format-based branch
   list, so the prompt is about twice as fast in repositories with many changed

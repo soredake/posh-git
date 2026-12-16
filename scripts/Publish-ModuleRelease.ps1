@@ -359,6 +359,9 @@ try {
     }
 
     if (-not $NuGetApiKey) {
+        $NuGetApiKey = $env:PSGALLERY_API_KEY
+    }
+    if (-not $NuGetApiKey) {
         throw 'NuGetApiKey is required to publish. Pass -NuGetApiKey or set the PSGALLERY_API_KEY secret in the workflow.'
     }
 

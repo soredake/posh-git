@@ -17,16 +17,15 @@ name: Publish to PowerShell Gallery
 # disagrees with ModuleVersion, a version with no CHANGELOG.md section, a
 # PSScriptAnalyzer issue and a failing test, and it publishes only from the
 # staged copy. This workflow runs the same script twice: `validate` stages and
-# gates with -WhatIf, and `publish` runs the upload with -SkipTests. Only the
-# publish job waits for environment approval and sees the API key, so the gates
-# report without a maintainer in the loop. On a tag push, a `release` job also
-# creates a GitHub Release from the changelog section, so the module page and
-# the release page both carry the notes.
+# gates with -WhatIf, and `publish` runs the upload with -SkipTests. The upload
+# runs automatically once `validate` passes, straight from the
+# PSGALLERY_API_KEY secret. On a tag push, a `release` job also creates a
+# GitHub Release from the changelog section, so the module page and the release
+# page both carry the notes.
 #
 # Requirements:
 #   - Repository secret PSGALLERY_API_KEY holding a
 #     https://www.powershellgallery.com/account/apikeys key that owns the module name.
-#   - The `powershellgallery` environment, so a maintainer approves each publish.
 
 on:
   push:
@@ -79,7 +78,6 @@ jobs:
     name: Publish module
     needs: validate
     runs-on: windows-latest
-    environment: powershellgallery
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

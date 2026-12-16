@@ -324,7 +324,8 @@ function script:gitFiles($filter, $files) {
 #>
 function script:getGitStatusForCompletion($GitStatus) {
     if ($GitStatus) { return $GitStatus }
-    if ($global:GitStatus) { return $global:GitStatus }
+    $cachedStatus = Get-Variable -Name GitStatus -Scope Global -ErrorAction SilentlyContinue
+    if ($cachedStatus -and $cachedStatus.Value) { return $cachedStatus.Value }
 
     try {
         # Try to get the status from the background computation, which is much faster.

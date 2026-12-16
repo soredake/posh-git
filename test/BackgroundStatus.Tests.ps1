@@ -41,6 +41,9 @@ Describe 'Background Status Tests' {
         $GitPromptSettings.EnableBackgroundStatus = $true
         $GitPromptSettings.BackgroundStatusTimeout = 0
 
+        # Start without a status cached by an earlier test.
+        Remove-Variable -Name GitStatus -Scope Global -ErrorAction SilentlyContinue
+
         # The first call computes the status, because there is no status yet.
         $first = Write-VcsStatus
         $first | Should -Not -BeNullOrEmpty

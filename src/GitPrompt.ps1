@@ -948,13 +948,18 @@ $PoshGitVcsPrompt = {
             # status is slow.
             $status = Get-BackgroundGitStatus -TimeoutMilliseconds $global:GitPromptSettings.BackgroundStatusTimeout
 
-            if (!$status -and $global:GitStatus) {
+            # Read the cache via Get-Variable so it is safe under StrictMode
+            # before the first prompt has populated it.
+            $previousStatusVar = Get-Variable -Name GitStatus -Scope Global -ErrorAction SilentlyContinue
+            $previousStatus = if ($previousStatusVar) { $previousStatusVar.Value }
+
+            if (!$status -and $previousStatus) {
                 # The status is not available yet. Use the status of the
                 # previous prompt, but make sure that it still belongs to the
                 # repository and that the branch is up to date.
                 $gitDir = Get-GitDirectory
-                if ($gitDir -and $global:GitStatus.GitDir -eq $gitDir) {
-                    $status = $global:GitStatus
+                if ($gitDir -and $previousStatus.GitDir -eq $gitDir) {
+                    $status = $previousStatus
                     $status.Branch = Get-GitBranch -GitDir $gitDir -HasUnmerged:($status.Index.Unmerged.Count -gt 0 -or $status.Working.Unmerged.Count -gt 0)
                 }
             }

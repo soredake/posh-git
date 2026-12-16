@@ -175,8 +175,6 @@ if (-not $ShowReleaseNotes -and -not $AllowDirtyWorkTree -and (Get-Command git -
 Write-Step "Reading module metadata from src/posh-git-fork.psd1"
 $sourceManifest = Test-ModuleManifest -Path $sourceManifestPath
 $moduleName = $sourceManifest.Name
-$psData = if ($sourceManifest.PrivateData) { $sourceManifest.PrivateData['PSData'] } else { $null }
-$manifestPrerelease = if ($psData) { $psData['Prerelease'] } else { $null }
 
 # The tag that triggered a release build is authoritative: it decides the
 # published version and must agree with the manifest.
@@ -199,10 +197,8 @@ if ($tagVersion) {
 $requestedVersion = if ($Version) {
     $Version
 }
-elseif ($manifestPrerelease) {
-    "$($sourceManifest.Version)-$manifestPrerelease"
-}
 else {
+    # The manifest's Prerelease is a local-clone marker and not a release version.
     $sourceManifest.Version.ToString()
 }
 $release = ConvertTo-ReleaseVersion -Value $requestedVersion

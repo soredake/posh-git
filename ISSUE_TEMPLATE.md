@@ -1,5 +1,5 @@
 <!--
-Check the FAQ https://github.com/dahlbyk/posh-git/wiki/FAQ to see if your issue is addressed there.
+Check the FAQ https://github.com/soredake/posh-git-fork/wiki/FAQ to see if your issue is addressed there.
 If not, PLEASE fill in the following details so that we can help you!
 -->
 

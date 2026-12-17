@@ -54,7 +54,7 @@ POWERSHELL PROMPT
 
     You can customize the posh-git prompt using various settings in the
     $GitPromptSettings variable. For details see:
-    https://github.com/dahlbyk/posh-git/blob/master/README.md#customizing-the-posh-git-prompt
+    https://github.com/soredake/posh-git-fork/blob/dev/README.md#customizing-the-posh-git-prompt
 
 GIT STATUS SUMMARY
     [{HEAD-name} S +A ~B -C !D | +E ~F -G !H W]
@@ -151,7 +151,7 @@ USAGE AND CUSTOMIZATION
     For more information on customizing the posh-git default prompt or creating
     your own prompt function see:
 
-    https://github.com/dahlbyk/posh-git/blob/master/README.md#customizing-the-posh-git-prompt
+    https://github.com/soredake/posh-git-fork/blob/dev/README.md#customizing-the-posh-git-prompt
 
 PERFORMANCE
     Displaying Git status in your prompt for a very large repository can

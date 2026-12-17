@@ -13,7 +13,7 @@
 
     $version = "v$Env:chocolateyPackageVersion"
     if ($version -eq 'v') { $version = 'master' }
-    $poshGitInstall = if ($env:poshGit) { $env:poshGit } else { "https://github.com/dahlbyk/posh-git/zipball/$version" }
+    $poshGitInstall = if ($env:poshGit) { $env:poshGit } else { "https://github.com/soredake/posh-git-fork/zipball/$version" }
     $zip = Install-ChocolateyZipPackage 'poshgit' $poshGitInstall $poshgitPath
     $currentVersionPath = Get-ChildItem "$poshgitPath\*posh-git*\" | Sort-Object -Property LastWriteTime | Select-Object -Last 1
 

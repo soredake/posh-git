@@ -368,7 +368,7 @@ Describe 'TabExpansion Tests' {
             ResetGitTempRepoWorkingDir $repoPath
         }
         It 'Tab completes remote name with special char as quoted' {
-            &$gitbin remote add '#test' https://github.com/dahlbyk/posh-git.git 2> $null
+            &$gitbin remote add '#test' https://github.com/soredake/posh-git-fork.git 2> $null
 
             $result = & $module GitTabExpansionInternal 'git push #'
             $result | Should -BeExactly "'#test'"

@@ -26,8 +26,8 @@ Note on performance: displaying file status in the git prompt for a very large r
     </description>
     <summary>Provides prompt with Git status summary information and tab completion for Git commands, parameters, remotes and branch names.</summary>
     <tags>poshgit posh-git powershell git</tags>
-    <projectUrl>https://github.com/dahlbyk/posh-git</projectUrl>
-    <licenseUrl>https://github.com/dahlbyk/posh-git/blob/master/LICENSE.txt</licenseUrl>
+    <projectUrl>https://github.com/soredake/posh-git-fork</projectUrl>
+    <licenseUrl>https://github.com/soredake/posh-git-fork/blob/master/LICENSE.txt</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <dependencies>
       <dependency id="chocolatey" version="0.9.10" />

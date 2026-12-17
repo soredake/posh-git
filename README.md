@@ -1,6 +1,6 @@
 # posh-git-fork
 
-A fork of [dahlbyk/posh-git](https://github.com/dahlbyk/posh-git), published on the PowerShell Gallery as `posh-git-fork`.
+A fork of [dahlbyk/posh-git](https://github.com/dahlbyk/posh-git) maintained by [soredake](https://github.com/soredake), published on the PowerShell Gallery as `posh-git-fork`.
 
 [![PowerShell Gallery][psgallery-img]][psgallery-site]
 
@@ -740,54 +740,54 @@ To publish locally:
 
 [posh-sshell-url]: https://github.com/dahlbyk/posh-sshell
 
-[prompt-def-long]: https://github.com/dahlbyk/posh-git/wiki/images/PromptDefaultLong.png   "~\GitHub\posh-git [main ≡ +0 ~1 -0 | +0 ~1 -0 !]> "
-[prompt-default]:  https://github.com/dahlbyk/posh-git/wiki/images/PromptDefault.png       "~\GitHub\posh-git [main ≡]> "
-[prompt-prefix]:   https://github.com/dahlbyk/posh-git/wiki/images/PromptPrefix.png        "02-18 13:45:19 ~\GitHub\posh-git [main ≡]>"
-[prompt-no-abbr]:  https://github.com/dahlbyk/posh-git/wiki/images/PromptNoAbbrevHome.png  "C:\Users\Keith\GitHub\posh-git [main ≡]> "
-[prompt-path]:     https://github.com/dahlbyk/posh-git/wiki/images/PromptOrangePath.png    "~\GitHub\posh-git [main ≡]> "
-[prompt-swap]:     https://github.com/dahlbyk/posh-git/wiki/images/PromptStatusFirst.png   "[main ≡] ~\GitHub\posh-git> "
-[prompt-two-line]: https://github.com/dahlbyk/posh-git/wiki/images/PromptTwoLine.png       "~\GitHub\posh-git [main ≡]&#10;> "
-[prompt-custom]:   https://github.com/dahlbyk/posh-git/wiki/images/PromptCustom.png        "[main ≡] ~\GitHub\posh-git&#10;02-18 14:04:35 38> "
-[prompt-custom-wpathdelim]:   https://github.com/dahlbyk/posh-git/wiki/images/PromptCustomDelim.png        "[main ≡] {~\GitHub\posh-git}&#10;02-18 14:04:35 38> "
-[prompt-error1]:   https://github.com/dahlbyk/posh-git/wiki/images/PromptError1.png        "~\GitHub\posh-git [main ≡]&#10;! 07-01 22:36:31> "
-[prompt-error2]:   https://github.com/dahlbyk/posh-git/wiki/images/PromptError2.png        "~\GitHub\posh-git [main ≡]&#10;(1) 07-01 22:32:28> "
+[prompt-def-long]: https://github.com/soredake/posh-git-fork/wiki/images/PromptDefaultLong.png   "~\GitHub\posh-git [main ≡ +0 ~1 -0 | +0 ~1 -0 !]> "
+[prompt-default]:  https://github.com/soredake/posh-git-fork/wiki/images/PromptDefault.png       "~\GitHub\posh-git [main ≡]> "
+[prompt-prefix]:   https://github.com/soredake/posh-git-fork/wiki/images/PromptPrefix.png        "02-18 13:45:19 ~\GitHub\posh-git [main ≡]>"
+[prompt-no-abbr]:  https://github.com/soredake/posh-git-fork/wiki/images/PromptNoAbbrevHome.png  "C:\Users\Keith\GitHub\posh-git [main ≡]> "
+[prompt-path]:     https://github.com/soredake/posh-git-fork/wiki/images/PromptOrangePath.png    "~\GitHub\posh-git [main ≡]> "
+[prompt-swap]:     https://github.com/soredake/posh-git-fork/wiki/images/PromptStatusFirst.png   "[main ≡] ~\GitHub\posh-git> "
+[prompt-two-line]: https://github.com/soredake/posh-git-fork/wiki/images/PromptTwoLine.png       "~\GitHub\posh-git [main ≡]&#10;> "
+[prompt-custom]:   https://github.com/soredake/posh-git-fork/wiki/images/PromptCustom.png        "[main ≡] ~\GitHub\posh-git&#10;02-18 14:04:35 38> "
+[prompt-custom-wpathdelim]:   https://github.com/soredake/posh-git-fork/wiki/images/PromptCustomDelim.png        "[main ≡] {~\GitHub\posh-git}&#10;02-18 14:04:35 38> "
+[prompt-error1]:   https://github.com/soredake/posh-git-fork/wiki/images/PromptError1.png        "~\GitHub\posh-git [main ≡]&#10;! 07-01 22:36:31> "
+[prompt-error2]:   https://github.com/soredake/posh-git-fork/wiki/images/PromptError2.png        "~\GitHub\posh-git [main ≡]&#10;(1) 07-01 22:32:28> "
 
-[v0-change]:       https://github.com/dahlbyk/posh-git/blob/v0/CHANGELOG.md
-[v0-readme]:       https://github.com/dahlbyk/posh-git/blob/v0/README.md
+[v0-change]:       https://github.com/soredake/posh-git-fork/blob/v0/CHANGELOG.md
+[v0-readme]:       https://github.com/soredake/posh-git-fork/blob/v0/README.md
 
-[v070-change]:     https://github.com/dahlbyk/posh-git/blob/v0.7.0/CHANGELOG.md
-[v070-readme]:     https://github.com/dahlbyk/posh-git/blob/v0.7.0/README.md
+[v070-change]:     https://github.com/soredake/posh-git-fork/blob/v0.7.0/CHANGELOG.md
+[v070-readme]:     https://github.com/soredake/posh-git-fork/blob/v0.7.0/README.md
 
-[v071-change]:     https://github.com/dahlbyk/posh-git/blob/v0.7.1/CHANGELOG.md
-[v071-readme]:     https://github.com/dahlbyk/posh-git/blob/v0.7.1/README.md
+[v071-change]:     https://github.com/soredake/posh-git-fork/blob/v0.7.1/CHANGELOG.md
+[v071-readme]:     https://github.com/soredake/posh-git-fork/blob/v0.7.1/README.md
 
-[v073-change]:     https://github.com/dahlbyk/posh-git/blob/v0.7.3/CHANGELOG.md
-[v073-readme]:     https://github.com/dahlbyk/posh-git/blob/v0.7.3/README.md
+[v073-change]:     https://github.com/soredake/posh-git-fork/blob/v0.7.3/CHANGELOG.md
+[v073-readme]:     https://github.com/soredake/posh-git-fork/blob/v0.7.3/README.md
 
-[main-change]:       https://github.com/dahlbyk/posh-git/blob/master/CHANGELOG.md
-[main-readme]:       https://github.com/dahlbyk/posh-git/blob/master/README.md
+[main-change]:       https://github.com/soredake/posh-git-fork/blob/master/CHANGELOG.md
+[main-readme]:       https://github.com/soredake/posh-git-fork/blob/master/README.md
 
-[v1b1-change]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta1/CHANGELOG.md
-[v1b1-readme]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta1/README.md
+[v1b1-change]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta1/CHANGELOG.md
+[v1b1-readme]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta1/README.md
 
-[v1b2-change]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta2/CHANGELOG.md
-[v1b2-readme]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta2/README.md
+[v1b2-change]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta2/CHANGELOG.md
+[v1b2-readme]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta2/README.md
 
-[v1b3-change]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta3/CHANGELOG.md
-[v1b3-readme]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta3/README.md
+[v1b3-change]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta3/CHANGELOG.md
+[v1b3-readme]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta3/README.md
 
-[v1b4-change]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta4/CHANGELOG.md
-[v1b4-readme]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta4/README.md
+[v1b4-change]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta4/CHANGELOG.md
+[v1b4-readme]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta4/README.md
 
-[v1b5-change]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta5/CHANGELOG.md
-[v1b5-readme]:     https://github.com/dahlbyk/posh-git/blob/v1.0.0-beta5/README.md
+[v1b5-change]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta5/CHANGELOG.md
+[v1b5-readme]:     https://github.com/soredake/posh-git-fork/blob/v1.0.0-beta5/README.md
 
-[v1-change]:       https://github.com/dahlbyk/posh-git/blob/v1.0.0/CHANGELOG.md
-[v1-readme]:       https://github.com/dahlbyk/posh-git/blob/v1.0.0/README.md
+[v1-change]:       https://github.com/soredake/posh-git-fork/blob/v1.0.0/CHANGELOG.md
+[v1-readme]:       https://github.com/soredake/posh-git-fork/blob/v1.0.0/README.md
 
-[v1.1-change]:       https://github.com/dahlbyk/posh-git/blob/v1.1.0/CHANGELOG.md
-[v1.1-readme]:       https://github.com/dahlbyk/posh-git/blob/v1.1.0/README.md
+[v1.1-change]:       https://github.com/soredake/posh-git-fork/blob/v1.1.0/CHANGELOG.md
+[v1.1-readme]:       https://github.com/soredake/posh-git-fork/blob/v1.1.0/README.md
 
-[wiki-custom-prompt]: https://github.com/dahlbyk/posh-git/wiki/Customizing-Your-PowerShell-Prompt
+[wiki-custom-prompt]: https://github.com/soredake/posh-git-fork/wiki/Customizing-Your-PowerShell-Prompt
 [psgallery]:       https://www.powershellgallery.com/
 [psgallery-api]:   https://www.powershellgallery.com/account/apikeys

@@ -684,7 +684,7 @@ Work was begun to eliminate some obvious crashes on PowerShell on .NET Core but 
 Thank you to the following folks who contributed their time and scripting skills to make posh-git better:
 
 - Keith Hill (@rkeithhill)
-  - [Pester test infrastructure](https://github.com/dahlbyk/posh-git/commits/master/test?author=rkeithhill)
+  - [Pester test infrastructure](https://github.com/soredake/posh-git-fork/commits/master/test?author=rkeithhill)
   - Triage of open issues and PRs
   - Many README and help improvements
   - Many of the fixes enumerated above
